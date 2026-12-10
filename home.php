@@ -1,8 +1,8 @@
 <?php
 /**
  * Blog-Beitragsindex (Startseite der Tagebuch-Ansichten):
- * Umschalter zwischen Kalenderblatt, Galerie, Zweispaltig, Liste und
- * Kalender (Jahres-Kalender) – alle fünf Ansichten existieren, aber nur
+ * Umschalter zwischen Jahr (Jahres-Kalender), Kalenderblatt, Galerie,
+ * Zweispaltig und Liste – alle fünf Ansichten existieren, aber nur
  * eine ist gleichzeitig sichtbar.
  *
  * Ohne JavaScript wechselt der Umschalter per Link (URL-Variable
@@ -33,6 +33,11 @@ get_header();
 ?>
 <main id="msc-inhalt" class="msc-main msc-main--home">
 	<nav class="msc-viewswitch" aria-label="<?php echo esc_attr__( 'Ansicht wählen', 'msc-diary' ); ?>">
+		<a class="msc-viewswitch__btn<?php echo 'jahr' === $ansicht ? ' is-active' : ''; ?>"
+			href="<?php echo esc_url( add_query_arg( 'ansicht', 'jahr' ) ); ?>"
+			aria-pressed="<?php echo 'jahr' === $ansicht ? 'true' : 'false'; ?>">
+			<?php echo esc_html__( 'Jahr', 'msc-diary' ); ?>
+		</a>
 		<a class="msc-viewswitch__btn<?php echo 'kalender' === $ansicht ? ' is-active' : ''; ?>"
 			href="<?php echo esc_url( add_query_arg( 'ansicht', 'kalender' ) ); ?>"
 			aria-pressed="<?php echo 'kalender' === $ansicht ? 'true' : 'false'; ?>">
@@ -52,11 +57,6 @@ get_header();
 			href="<?php echo esc_url( add_query_arg( 'ansicht', 'liste' ) ); ?>"
 			aria-pressed="<?php echo 'liste' === $ansicht ? 'true' : 'false'; ?>">
 			<?php echo esc_html__( 'Liste', 'msc-diary' ); ?>
-		</a>
-		<a class="msc-viewswitch__btn<?php echo 'jahr' === $ansicht ? ' is-active' : ''; ?>"
-			href="<?php echo esc_url( add_query_arg( 'ansicht', 'jahr' ) ); ?>"
-			aria-pressed="<?php echo 'jahr' === $ansicht ? 'true' : 'false'; ?>">
-			<?php echo esc_html__( 'Jahr', 'msc-diary' ); ?>
 		</a>
 	</nav>
 	<?php

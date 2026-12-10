@@ -44,8 +44,8 @@ functions.php              Theme-Setup, Asset-Handles, Enqueue-Kette, no-js-Swap
 header.php / footer.php    Kopfzeile (Custom-Logo, Nav; darunter dezent der
                            „Heutige Rückblick“ — täglicher Zufallsbeitrag,
                            msc_diary_rueckblick()) / Fußzeile
-index.php / home.php       Fallback-Loop / Blog-Index (Umschalter Kalenderblatt /
-                           Galerie / Zweispaltig / Liste / Jahr via ?ansicht=;
+index.php / home.php       Fallback-Loop / Blog-Index (Umschalter Jahr /
+                           Kalenderblatt / Galerie / Zweispaltig / Liste via ?ansicht=;
                            Vorgabe-Ansicht, Eintragszahl und Inhaltsbreite aus dem
                            Customizer, Deep-Links gehen vor)
 archive.php / search.php   Kategorie/Schlagwort/Datum-Archive / Suchergebnisse
@@ -225,7 +225,9 @@ Alle Klassen beginnen mit `msc-`, BEM mit `__` (Element) und `--` (Modifikator):
 - Templates: `msc-main` (breit, 1200), `msc-narrow` (680), `msc-grid`/`msc-card__*`,
   `msc-sep`, `msc-postnav`, `msc-comments__*`, `msc-comment__*`, Pagination unter
   `.msc-main .pagination`; „Heutiger Rückblick“ (header.php): `msc-rueckblick`,
-  `__label`, `__link` (Server-Ausgabe, kein JS)
+  `__label`, `__link`, Modifikator `--logo` (mit Custom-Logo: Einzug auf den
+  Titel-Text, damit Titel/Menü/Rückblick auf einer Flucht stehen; Server-Ausgabe,
+  kein JS)
 
 Ansichts-Wurzel trägt weiterhin `data-block="<slug>"` (kalenderblatt |
 blaettergalerie | eintraege-galerie — Name aus Vertragsgründen unverändert! |

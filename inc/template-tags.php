@@ -187,9 +187,13 @@ function msc_diary_page_menu_fallback( array $args = array() ): void {
  * Reine Server-Ausgabe — funktioniert ohne JavaScript und zeigt ohne
  * Beiträge nichts an.
  *
+ * @param bool $logo_einzug true: Zeile an den linken Rand des Titel-Texts
+ *                          rücken (header.php setzt das bei liegendem
+ *                          Custom-Logo — Titel, Menü und Rückblick stehen
+ *                          dann auf einer Flucht; Klasse msc-rueckblick--logo).
  * @return string HTML oder ''.
  */
-function msc_diary_rueckblick(): string {
+function msc_diary_rueckblick( bool $logo_einzug = false ): string {
 	$query = new WP_Query(
 		array(
 			'post_type'           => msc_diary_query_post_types(),
@@ -224,7 +228,9 @@ function msc_diary_rueckblick(): string {
 		return '';
 	}
 
-	return '<p class="msc-rueckblick">'
+	$klasse = 'msc-rueckblick' . ( $logo_einzug ? ' msc-rueckblick--logo' : '' );
+
+	return '<p class="' . esc_attr( $klasse ) . '">'
 		. '<span class="msc-rueckblick__label">' . esc_html__( 'Heutiger Rückblick:', 'msc-diary' ) . '</span> '
 		. '<a class="msc-rueckblick__link" href="' . esc_url( get_permalink( $post ) ) . '">'
 		. esc_html( get_the_title( $post ) )

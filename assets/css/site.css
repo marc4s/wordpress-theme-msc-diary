@@ -7,7 +7,7 @@
  * (--wp--preset--…, --wp--style--global--…). Die Button-Optik steckt in
  * theme.json (elements.button) und gilt über die Klasse wp-element-button.
  *
- * Klassen-Vertrag: msc-header__*, msc-nav__*, msc-rueckblick__*, msc-footer__*, msc-main*,
+ * Klassen-Vertrag: msc-header__*, msc-nav__*, msc-rueckblick(--logo, __*), msc-footer__*, msc-main*,
  * msc-narrow, msc-sep, msc-grid, msc-card__*, msc-archivehead__*,
  * msc-single__*, msc-content, msc-terms*, msc-postnav__*, msc-searchform__*,
  * msc-comments__*, msc-comment__*, msc-404__*, msc-none, msc-search.
@@ -141,6 +141,13 @@ html {
 	font-size: var(--wp--preset--font-size--small);
 	line-height: 1.5;
 	color: var(--wp--preset--color--contrast-2, #5f594e);
+}
+
+/* Mit Custom-Logo auf die Flucht des Titel-Texts rücken (72px Logo-Breite
+   + spacing-30 Abstand, s. .msc-header__brand) — Titel, Menü und Rückblick
+   stehen dann bündig untereinander; ohne Logo bleibt es an der Kante. */
+.msc-rueckblick--logo {
+	padding-left: calc(72px + var(--wp--preset--spacing--30, 1rem));
 }
 
 .msc-rueckblick__link {

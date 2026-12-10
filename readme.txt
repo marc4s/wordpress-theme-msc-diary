@@ -364,7 +364,9 @@ Attribut ohne Wert = ja; „nein“, „aus“, „no“, „off“, „false“
   verlinkt täglich einen zufällig gewählten früheren Beitrag — an einem
   Tag für alle Besucher gleich, über die Tage wandert die Auswahl durch
   die vorhandenen Beiträge; ohne Beiträge bleibt die Zeile weg (nur
-  WordPress-Kern, funktioniert ohne JavaScript).
+  WordPress-Kern, funktioniert ohne JavaScript). Mit gesetztem Custom-Logo
+  rückt die Zeile an den linken Rand des Titel-Texts und steht damit auf
+  einer Flucht mit Titel und Menü.
 * **Farbvariationen im Customizer** (neuer Abschnitt „Tagebuch-Farben“,
   site-weit): das Papier-&-Kupfer-Design bleibt Vorgabe; wählbar sind
   Salbei, Ozean, Beere und Nacht — reine Farbwechsel für alle Ansichten
