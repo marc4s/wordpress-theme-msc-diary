@@ -1,0 +1,445 @@
+/**
+ * MSC Diary – Block „Kalenderblatt“.
+ * Ein Zeitraum (Woche/Monat/Quartal) als Papierblatt mit Umschalter
+ * und Vor-/Zurück-Navigation. Design über --msc-* Variablen der Wurzel
+ * (Standardwerte in base.css, überschreibbar per Design-Panel/Vorlage).
+ *
+ * @package MSC_Diary
+ */
+
+.msc-kal {
+	max-width: var(--wp--style--global--content-size);
+	margin-inline: auto;
+}
+
+/* --- Das Blatt ------------------------------------------------------- */
+
+.msc-kal__sheet {
+	background: var(--msc-surface);
+	border: var(--msc-border-w) solid var(--msc-line);
+	border-radius: var(--msc-radius);
+	box-shadow: var(--msc-shadow);
+	padding: clamp(1.25rem, 3vw, 2.5rem);
+	transition: opacity 0.2s ease;
+}
+
+.msc-kal.is-loading .msc-kal__sheet {
+	opacity: 0.55;
+	pointer-events: none;
+}
+
+/* --- Kopf: Umschalter, Titel, Blättern -------------------------------- */
+
+.msc-kal__head {
+	display: grid;
+	grid-template-columns: 1fr auto;
+	gap: var(--wp--preset--spacing--30) var(--wp--preset--spacing--40);
+	align-items: center;
+	margin-bottom: var(--wp--preset--spacing--40);
+}
+
+.msc-kal__switch {
+	grid-column: 1 / -1;
+	justify-self: start;
+	display: inline-flex;
+	gap: 2px;
+	padding: 3px;
+	background: color-mix(in srgb, var(--msc-text) 5%, var(--msc-surface));
+	border: 1px solid var(--msc-line);
+	border-radius: var(--msc-btn-radius);
+}
+
+.msc-kal__switchbtn {
+	display: inline-block;
+	padding: 0.3rem 0.95rem;
+	border-radius: var(--msc-btn-radius);
+	font-size: var(--msc-btn-font);
+	font-weight: 600;
+	line-height: 1.6;
+	color: var(--msc-text-soft);
+	text-decoration: none;
+	transition: background 0.15s ease, color 0.15s ease;
+}
+
+.msc-kal__switchbtn:hover {
+	color: var(--msc-text);
+}
+
+.msc-kal__switchbtn.is-active {
+	background: var(--msc-accent);
+	color: var(--msc-on-accent);
+}
+
+.msc-kal__switchbtn:focus-visible {
+	outline: 2px solid var(--msc-accent);
+	outline-offset: 2px;
+}
+
+.msc-kal__label {
+	grid-column: 1;
+	margin: 0;
+	font-family: var(--wp--preset--font-family--display);
+	font-size: var(--wp--preset--font-size--x-large);
+	line-height: 1.15;
+	color: var(--msc-text);
+}
+
+.msc-kal__nav {
+	grid-column: 2;
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+.msc-kal__navbtn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 2.75rem;
+	min-height: 2.75rem;
+	border: var(--msc-border-w) solid var(--msc-line);
+	border-radius: var(--msc-btn-radius);
+	background: color-mix(in srgb, var(--msc-text) 4%, var(--msc-surface));
+	color: var(--msc-text);
+	font-size: 1.5rem;
+	line-height: 1;
+	text-decoration: none;
+	transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.msc-kal__navbtn:hover {
+	border-color: var(--msc-accent);
+	color: var(--msc-accent);
+}
+
+.msc-kal__navbtn--today {
+	min-height: 2.75rem;
+	padding: var(--msc-btn-pad-y) var(--msc-btn-pad-x);
+	font-family: var(--wp--preset--font-family--body);
+	font-size: var(--msc-btn-font);
+	font-weight: 600;
+}
+
+.msc-kal__navbtn--today.is-hidden {
+	/* Unsichtbar, aber im Fluss: Die Kopfzeile springt nicht. */
+	visibility: hidden;
+}
+
+/* Platzhalter ohne Ziel (Zukunftssperre, Editor-Vorschau). */
+.msc-kal__navbtn[aria-disabled="true"] {
+	opacity: 0.35;
+	pointer-events: none;
+}
+
+/* --- Tage mit Einträgen ---------------------------------------------- */
+
+.msc-kal__day {
+	display: grid;
+	grid-template-columns: minmax(9rem, 11rem) 1fr;
+	gap: var(--wp--preset--spacing--30) var(--wp--preset--spacing--50);
+	padding-block: var(--wp--preset--spacing--40);
+	border-top: 1px solid var(--msc-line);
+}
+
+.msc-kal__day:first-of-type {
+	border-top: 0;
+	padding-top: 0;
+}
+
+.msc-kal__dayhead {
+	margin: 0;
+	font-family: var(--wp--preset--font-family--display);
+	font-size: var(--wp--preset--font-size--medium);
+	font-weight: 700;
+	color: var(--msc-accent);
+}
+
+.msc-kal__day > .msc-entry + .msc-entry {
+	margin-top: var(--wp--preset--spacing--40);
+}
+
+.msc-kal__day > .msc-entry {
+	min-width: 0;
+}
+
+/* --- Fallback bei leerem Zeitraum ------------------------------------ */
+
+.msc-kal__fallback {
+	margin-top: var(--wp--preset--spacing--40);
+}
+
+.msc-kal__fallbackhead {
+	margin: 0 0 var(--wp--preset--spacing--20);
+	font-family: var(--wp--preset--font-family--display);
+	font-size: var(--wp--preset--font-size--large);
+	line-height: 1.3;
+	color: var(--msc-text);
+}
+
+.msc-kal__fallback .msc-kal__day:last-child {
+	padding-bottom: 0;
+}
+
+/* Beispiel-Rahmen im Editor (leere Website): gestrichelt statt leer. */
+.msc-kal__fallback--demo {
+	margin-top: var(--wp--preset--spacing--50);
+	padding: var(--wp--preset--spacing--40);
+	border: 1px dashed var(--msc-line);
+	border-radius: var(--msc-radius);
+}
+
+.msc-kal__fallback--demo .msc-kal__dayhead {
+	font-size: var(--wp--preset--font-size--small);
+}
+
+/* --- Buch-Ansicht (nur mit JavaScript) --------------------------------- */
+/* Klassen setzt assets/js/kalenderblatt.js; ohne JS bleibt die gewohnte
+ * Tages-Liste (no-JS-Vertrag). Alle Tages-Seiten liegen übereinander in
+ * einer gemeinsamen Zelle: Das Blatt ist so hoch wie die höchste Seite —
+ * die Umblätter-Tasten stehen damit unabhängig von der Textlänge auf
+ * jedem Blatt an derselben Stelle. Die übrigen Tage liegen als Mini-Seiten
+ * (Schaltflächen mit kleinem Vorschaubild) in den Spalten davor und danach. */
+
+.msc-kal--book .msc-kal__body {
+	display: grid;
+	grid-template-columns: minmax(7rem, 10rem) minmax(0, 1fr) minmax(7rem, 10rem);
+	gap: var(--wp--preset--spacing--40);
+	align-items: start;
+}
+
+.msc-kal--book .msc-kal__bookside {
+	display: flex;
+	flex-direction: column;
+	gap: var(--wp--preset--spacing--30);
+	min-width: 0;
+}
+
+.msc-kal--book .msc-kal__bookpage {
+	/* Eine Zelle für alle Seiten: gleiche Blatthöhe. */
+	display: grid;
+	min-width: 0;
+	padding: var(--wp--preset--spacing--40);
+	background: color-mix(in srgb, var(--msc-text) 3%, var(--msc-surface));
+	border: 1px solid var(--msc-line);
+	border-radius: var(--msc-radius);
+}
+
+/* Jede Seite befüllt dieselbe Zelle; verdeckte halten nur Platz. */
+.msc-kal--book .msc-kal__bookpage > .msc-kal__day {
+	display: flex;
+	flex-direction: column;
+	gap: 0; /* Listen-Gap der Tages-Liste gilt hier nicht. */
+	grid-area: 1 / 1;
+	min-width: 0;
+	border-top: 0;
+	padding: 0;
+}
+
+.msc-kal--book .msc-kal__bookpage > .msc-kal__day:not(.is-open) {
+	/* Unsichtbar und unbedienbar, aber mit voller Blatthöhe. */
+	visibility: hidden;
+}
+
+.msc-kal--book .msc-kal__bookpage .msc-kal__dayhead {
+	margin-bottom: var(--wp--preset--spacing--30);
+}
+
+/* Inhalt wächst auf Blatthöhe, die Umblätter-Tasten bleiben unten. */
+.msc-kal--book .msc-kal__pagecontent {
+	flex: 1 0 auto;
+}
+
+.msc-kal--book .msc-kal__pagecontent > .msc-entry {
+	min-width: 0;
+}
+
+.msc-kal--book .msc-kal__pagecontent > .msc-entry + .msc-entry {
+	margin-top: var(--wp--preset--spacing--40);
+}
+
+.msc-kal--book .msc-kal__day.is-open:focus-visible {
+	outline: 2px solid var(--msc-accent);
+	outline-offset: 4px;
+}
+
+/* Mini-Seiten: echte Schaltflächen in den Buch-Seiten davor/danach, mit
+ * kleinem Vorschaubild (erstes Beitragsbild des Tages), Tag und Anzahl. */
+.msc-kal--book .msc-kal__pageface {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	width: 100%;
+	padding: var(--wp--preset--spacing--30);
+	appearance: none;
+	font: inherit;
+	color: var(--msc-text);
+	text-align: left;
+	background: color-mix(in srgb, var(--msc-text) 3%, var(--msc-surface));
+	border: 1px solid var(--msc-line);
+	border-radius: var(--msc-radius);
+	cursor: pointer;
+	transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.msc-kal--book .msc-kal__pageface[hidden] {
+	display: none;
+}
+
+.msc-kal--book .msc-kal__pageface:hover,
+.msc-kal--book .msc-kal__pageface:focus-visible {
+	border-color: var(--msc-accent);
+	background: color-mix(in srgb, var(--msc-accent) 6%, var(--msc-surface));
+}
+
+.msc-kal--book .msc-kal__pageface:focus-visible {
+	outline: 2px solid var(--msc-accent);
+	outline-offset: 2px;
+}
+
+/* Kleines Vorschaubild der Seite. */
+.msc-kal--book .msc-kal__pagethumb {
+	display: block;
+}
+
+.msc-kal--book .msc-kal__pagethumb img {
+	display: block;
+	width: 100%;
+	height: auto;
+	aspect-ratio: 4 / 3;
+	object-fit: cover;
+	border-radius: min(var(--msc-radius), 6px);
+}
+
+.msc-kal--book .msc-kal__pageday {
+	font-family: var(--wp--preset--font-family--display);
+	font-size: var(--wp--preset--font-size--small);
+	font-weight: 700;
+	color: var(--msc-text);
+	overflow-wrap: anywhere;
+}
+
+.msc-kal--book .msc-kal__pagecount {
+	font-size: var(--wp--preset--font-size--small);
+	color: var(--msc-text-soft);
+}
+
+/* Schon gelesene Seiten etwas zurückgenommen. */
+.msc-kal--book .msc-kal__pageface.is-before {
+	opacity: 0.8;
+}
+
+/* Umblätter-Tasten auf der offenen Seite. */
+.msc-kal--book .msc-kal__pagebtns {
+	display: flex;
+	justify-content: space-between;
+	gap: 0.5rem;
+	margin-top: var(--wp--preset--spacing--40);
+}
+
+.msc-kal__pagebtn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 2.25rem;
+	min-height: 2.25rem;
+	border: var(--msc-border-w) solid var(--msc-line);
+	border-radius: var(--msc-btn-radius);
+	background: var(--msc-surface);
+	color: var(--msc-text);
+	font-size: 1.25rem;
+	line-height: 1;
+	cursor: pointer;
+	transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.msc-kal__pagebtn:hover {
+	border-color: var(--msc-accent);
+	color: var(--msc-accent);
+}
+
+/* Deaktivierte Taste bleibt an ihrem Platz (kein Verrutschen). */
+.msc-kal__pagebtn:disabled {
+	border-color: var(--msc-line);
+	color: var(--msc-text);
+	opacity: 0.35;
+	cursor: default;
+	pointer-events: none;
+}
+
+.msc-kal__pagebtn:focus-visible {
+	outline: 2px solid var(--msc-accent);
+	outline-offset: 2px;
+}
+
+/* Sanftes Aufschlagen. */
+.msc-kal--book .msc-kal__day.is-open .msc-kal__pagecontent {
+	animation: msc-kal-pagein 0.25s ease;
+}
+
+@keyframes msc-kal-pagein {
+	from {
+		opacity: 0;
+		transform: translateY(4px);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+/* --- Mobil ------------------------------------------------------------ */
+
+@media (max-width: 600px) {
+	.msc-kal__head {
+		grid-template-columns: 1fr;
+	}
+
+	.msc-kal__switch,
+	.msc-kal__nav {
+		grid-column: 1;
+		justify-self: start;
+	}
+
+	.msc-kal__label {
+		grid-column: 1;
+	}
+
+	.msc-kal__day {
+		grid-template-columns: 1fr;
+		gap: var(--wp--preset--spacing--20);
+	}
+
+	/* Buch: offene Seite zuerst, Mini-Seiten als Quer-Streifen. */
+	.msc-kal--book .msc-kal__body {
+		grid-template-columns: 1fr;
+	}
+
+	.msc-kal--book .msc-kal__bookpage {
+		order: -1;
+		padding: var(--wp--preset--spacing--30);
+	}
+
+	.msc-kal--book .msc-kal__bookside {
+		flex-direction: row;
+		overflow-x: auto;
+		padding-bottom: var(--wp--preset--spacing--20);
+	}
+
+	.msc-kal--book .msc-kal__pageface {
+		flex: 0 0 9rem;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.msc-kal__sheet,
+	.msc-kal__switchbtn,
+	.msc-kal__navbtn,
+	.msc-kal__pageface,
+	.msc-kal__pagebtn {
+		transition: none;
+	}
+
+	.msc-kal--book .msc-kal__day.is-open .msc-kal__pagecontent {
+		animation: none;
+	}
+}

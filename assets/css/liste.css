@@ -1,0 +1,171 @@
+/**
+ * MSC Diary – Ansicht „Liste“ ([msc_liste]).
+ * Kompakte Zeilen im Listmode-Stil: kleines quadratisches Thumbnail links,
+ * daneben Titel, Meta-Zeile (Datum, Kommentarzahl — durch Punkte getrennt)
+ * und Textauszug. Zeitraum-Steuerelement, „Mehr laden“ und Leuchtkasten
+ * stehen gemeinsam in assets/css/base.css. Design über --msc-* Variablen
+ * der Wurzel (Standardwerte in base.css, überschreibbar per Panel/Vorlage).
+ *
+ * @package MSC_Diary
+ */
+
+.msc-list {
+	max-width: var(--wp--style--global--wide-size);
+	margin-inline: auto;
+}
+
+/* --- Zeilen ------------------------------------------------------------- */
+
+.msc-list__list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.msc-list__item + .msc-list__item {
+	margin-top: var(--wp--preset--spacing--30);
+	padding-top: var(--wp--preset--spacing--30);
+	border-top: 1px solid var(--msc-line);
+}
+
+/* --- Mehrspaltig (columns > 1, Standard 4): Raster statt Zeilen ---------- */
+
+.msc-list__list--multi {
+	display: grid;
+	grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
+	gap: var(--wp--preset--spacing--40);
+}
+
+.msc-list__list--multi .msc-list__item + .msc-list__item {
+	margin-top: 0;
+	padding-top: 0;
+	border-top: 0;
+}
+
+@media (max-width: 960px) {
+	.msc-list__list--multi {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 600px) {
+	.msc-list__list--multi {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+.msc-list__post {
+	display: grid;
+	grid-template-columns: 5.5rem minmax(0, 1fr);
+	gap: var(--wp--preset--spacing--30);
+	align-items: start;
+}
+
+/* --- Thumbnail: kleines Quadrat, ggf. Datums-Platzhalter ---------------- */
+
+.msc-list__thumb {
+	display: block;
+}
+
+.msc-list__img {
+	display: block;
+	width: 100%;
+	height: auto;
+	aspect-ratio: 1 / 1;
+	object-fit: cover;
+	border-radius: min(var(--msc-radius), 6px);
+}
+
+.msc-list__thumb--empty {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 0;
+	aspect-ratio: 1 / 1;
+	background: color-mix(in srgb, var(--msc-text) 5%, var(--msc-surface));
+	border: 1px solid var(--msc-line);
+	border-radius: min(var(--msc-radius), 6px);
+}
+
+.msc-list__ph-day {
+	font-family: var(--wp--preset--font-family--display);
+	font-size: 1.05rem;
+	font-weight: 700;
+	line-height: 1.1;
+	color: var(--msc-text-soft);
+}
+
+.msc-list__ph-mon {
+	font-size: var(--wp--preset--font-size--small);
+	text-transform: uppercase;
+	color: var(--msc-text-soft);
+}
+
+/* --- Textspalte --------------------------------------------------------- */
+
+.msc-list__title {
+	margin: 0;
+	font-family: var(--wp--preset--font-family--display);
+	font-size: var(--wp--preset--font-size--medium);
+	line-height: 1.3;
+	color: var(--msc-text);
+}
+
+.msc-list__title-link {
+	color: inherit;
+	text-decoration: none;
+}
+
+.msc-list__title-link:hover {
+	text-decoration: underline;
+}
+
+.msc-list__title-link:focus-visible {
+	outline: 2px solid var(--msc-accent);
+	outline-offset: 2px;
+}
+
+.msc-list__meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	margin: var(--wp--preset--spacing--20) 0 0;
+	font-size: var(--wp--preset--font-size--small);
+	color: var(--msc-text-soft);
+}
+
+/* Punkte-Trenner zwischen den Meta-Angaben (wie im Listen-Original). */
+.msc-list__meta > * + *::before {
+	content: '·';
+	margin: 0 0.4rem;
+	color: var(--msc-text-soft);
+}
+
+.msc-list__comments {
+	color: var(--msc-accent);
+	text-decoration: none;
+}
+
+.msc-list__comments:hover {
+	text-decoration: underline;
+}
+
+.msc-list__comments:focus-visible {
+	outline: 2px solid var(--msc-accent);
+	outline-offset: 2px;
+}
+
+.msc-list__excerpt {
+	margin: var(--wp--preset--spacing--20) 0 0;
+	color: var(--msc-text-soft);
+}
+
+/* --- Mobil -------------------------------------------------------------- */
+
+@media (max-width: 600px) {
+	.msc-list__post {
+		grid-template-columns: 4.5rem minmax(0, 1fr);
+		gap: var(--wp--preset--spacing--20);
+	}
+}

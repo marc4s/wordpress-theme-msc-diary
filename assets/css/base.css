@@ -1,0 +1,657 @@
+/**
+ * MSC Diary – gemeinsame Basis der Ansichten (msc-diary-base).
+ * Eintragskarte (msc-entry), Leer-Meldung (msc-empty) und die Bausteine,
+ * die sich Galerie/Zweispaltig/Liste teilen: Zeitraum-Steuerelement
+ * (msc-pnav), „Mehr laden“ (msc-more) und Leuchtkasten (msc-lightbox).
+ * Pauschal geladen (Enqueue-Kette in functions.php, Handle msc-diary-base).
+ *
+ * Design-Variablen: Jede Ansichts-Wurzel setzt unten die Standardwerte.
+ * Stil-Varianten in variations.css überschreiben die Standardwerte pro
+ * is-style-* Klasse; Attribute des Shortcodes (--msc-* als Inline-Stil)
+ * schlagen beides.
+ *
+ * @package MSC_Diary
+ */
+
+/*
+ * Design-Standardwerte der Block-Wurzeln (Attribut-Schalter, siehe AGENTS.md).
+ */
+.msc-kal,
+.msc-bgal,
+.msc-egal,
+.msc-zwei,
+.msc-list {
+	--msc-accent: var(--wp--preset--color--accent, #a3552b);
+	--msc-surface: var(--wp--preset--color--base, #f6f3ec);
+	--msc-text: var(--wp--preset--color--contrast, #221f19);
+	--msc-text-soft: color-mix(in srgb, var(--msc-text) 68%, var(--msc-surface));
+	--msc-line: var(--wp--preset--color--line, #e2dbcc);
+	--msc-radius: 12px;
+	--msc-btn-radius: 999px;
+	--msc-btn-pad-y: 0.55rem;
+	--msc-btn-pad-x: 1.3rem;
+	--msc-btn-font: 0.88rem;
+	--msc-border-w: 1px;
+	--msc-shadow: var(--wp--preset--shadow--soft, none);
+	--msc-on-accent: var(--wp--preset--color--base-2, #fffdf8);
+	color: var(--msc-text);
+}
+
+/*
+ * Eintragskarte: ein „Papier-Zettel“ mit Bildfläche, Datum, Titel,
+ * Auszug und Kommentarzahl.
+ */
+.msc-entry {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	border: var(--msc-border-w) solid var(--msc-line);
+	border-radius: var(--msc-radius);
+	background: var(--msc-surface);
+	overflow: hidden;
+}
+
+.msc-entry__media {
+	margin: 0;
+	aspect-ratio: 4 / 3;
+	overflow: hidden;
+	background: var(--msc-surface);
+	box-shadow: inset 0 0 0 999px color-mix(in srgb, var(--msc-text) 4%, transparent);
+}
+
+.msc-entry__media-link {
+	display: block;
+	height: 100%;
+}
+
+.msc-entry__img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.msc-entry__media--empty {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.msc-entry__ph {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 0.1em;
+	color: var(--msc-text-soft);
+	font-family: var(--wp--preset--font-family--display);
+	line-height: 1;
+}
+
+.msc-entry__ph-day {
+	font-size: clamp(1.9rem, 4vw, 2.6rem);
+	font-weight: 700;
+	color: var(--msc-accent);
+}
+
+.msc-entry__ph-mon {
+	font-size: var(--wp--preset--font-size--small);
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+}
+
+.msc-entry__body {
+	display: flex;
+	flex-direction: column;
+	gap: var(--wp--preset--spacing--20);
+	padding: var(--wp--preset--spacing--30);
+}
+
+.msc-entry__date {
+	margin: 0;
+	font-size: var(--wp--preset--font-size--small);
+	color: var(--msc-text-soft);
+}
+
+.msc-entry__title {
+	margin: 0;
+	font-family: var(--wp--preset--font-family--display);
+	font-size: var(--wp--preset--font-size--large);
+	line-height: 1.25;
+}
+
+.msc-entry__title-link {
+	color: var(--msc-text);
+	text-decoration: none;
+}
+
+.msc-entry__title-link:hover {
+	color: var(--msc-accent);
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.msc-entry__excerpt {
+	margin: 0;
+	color: var(--msc-text-soft);
+}
+
+.msc-entry__meta {
+	margin: 0;
+	font-size: var(--wp--preset--font-size--small);
+}
+
+.msc-entry__comments {
+	color: var(--msc-accent);
+	text-decoration: none;
+}
+
+.msc-entry__comments:hover {
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+/* Hinweis der Beispiel-Karten im Editor („Vorschau mit Beispielen“). */
+.msc-entry__badge {
+	margin: 0;
+	font-size: var(--wp--preset--font-size--small);
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: var(--msc-accent);
+}
+
+/* Beispiel-Karten im Editor wirken zurückhaltender als echte Einträge. */
+.msc-entry--demo {
+	border-style: dashed;
+	opacity: 0.92;
+}
+
+/* Meldung bei leeren Zeiträumen (alle Blöcke) */
+.msc-empty {
+	margin: 0;
+	padding: var(--wp--preset--spacing--50) var(--wp--preset--spacing--30);
+	border: 1px dashed var(--msc-line);
+	border-radius: var(--msc-radius);
+	text-align: center;
+	color: var(--msc-text-soft);
+}
+
+/* --- Zeitraum-Steuerelement (msc-pnav, Galerie/Zweispaltig/Liste) -------- */
+/* Umschalter Woche/Monat/Quartal, Auswahl der zu ladenden Eintragszahl
+ * (25/50/100/alle) und Vor/Heute/Zurück — dieselbe Bedienlogik wie im
+ * Kalenderblatt, feste Positionen inklusive. Markup in
+ * inc/period-nav.php; ohne JavaScript sind alle Schaltflächen echte
+ * Links (?galerie=…, ?anzahl=…). */
+
+.msc-pnav__head {
+	display: grid;
+	grid-template-columns: 1fr auto;
+	gap: var(--wp--preset--spacing--30) var(--wp--preset--spacing--40);
+	align-items: center;
+	margin-bottom: var(--wp--preset--spacing--40);
+}
+
+.msc-pnav__switch,
+.msc-pnav__load {
+	display: inline-flex;
+	gap: 2px;
+	padding: 3px;
+	background: color-mix(in srgb, var(--msc-text) 5%, var(--msc-surface));
+	border: 1px solid var(--msc-line);
+	border-radius: var(--msc-btn-radius);
+}
+
+.msc-pnav__switch {
+	grid-column: 1;
+	grid-row: 1;
+	justify-self: start;
+}
+
+.msc-pnav__load {
+	grid-column: 2;
+	grid-row: 1;
+	justify-self: end;
+}
+
+.msc-pnav__switchbtn,
+.msc-pnav__loadbtn {
+	display: inline-block;
+	padding: 0.3rem 0.95rem;
+	border-radius: var(--msc-btn-radius);
+	font-size: var(--msc-btn-font);
+	font-weight: 600;
+	line-height: 1.6;
+	color: var(--msc-text-soft);
+	text-decoration: none;
+	transition: background 0.15s ease, color 0.15s ease;
+}
+
+.msc-pnav__loadbtn {
+	min-width: 3.4rem;
+	text-align: center;
+}
+
+.msc-pnav__switchbtn:hover,
+.msc-pnav__loadbtn:hover {
+	color: var(--msc-text);
+}
+
+.msc-pnav__switchbtn.is-active,
+.msc-pnav__loadbtn.is-active {
+	background: var(--msc-accent);
+	color: var(--msc-on-accent);
+}
+
+.msc-pnav__switchbtn:focus-visible,
+.msc-pnav__loadbtn:focus-visible {
+	outline: 2px solid var(--msc-accent);
+	outline-offset: 2px;
+}
+
+.msc-pnav__labelwrap {
+	grid-column: 1;
+	grid-row: 2;
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	position: relative;
+	min-width: 0;
+}
+
+.msc-pnav__label {
+	margin: 0;
+	font-family: var(--wp--preset--font-family--display);
+	font-size: var(--wp--preset--font-size--x-large);
+	line-height: 1.15;
+	color: var(--msc-text);
+}
+
+/* Kalender-Schaltfläche neben dem Label (JS-only, unter no-js versteckt). */
+.msc-pnav__datebtn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: none;
+	width: 2.4rem;
+	height: 2.4rem;
+	padding: 0;
+	border: var(--msc-border-w) solid var(--msc-line);
+	border-radius: var(--msc-btn-radius);
+	background: color-mix(in srgb, var(--msc-text) 4%, var(--msc-surface));
+	color: var(--msc-text-soft);
+	cursor: pointer;
+	transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.msc-pnav__datebtn:hover {
+	border-color: var(--msc-accent);
+	color: var(--msc-accent);
+}
+
+.msc-pnav__datebtn[aria-expanded="true"] {
+	background: var(--msc-accent);
+	border-color: var(--msc-accent);
+	color: var(--msc-on-accent);
+}
+
+.msc-pnav__datebtn:focus-visible {
+	outline: 2px solid var(--msc-accent);
+	outline-offset: 2px;
+}
+
+html.no-js .msc-pnav__datebtn {
+	display: none;
+}
+
+.msc-pnav__nav {
+	grid-column: 2;
+	grid-row: 2;
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+.msc-pnav__navbtn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 2.75rem;
+	min-height: 2.75rem;
+	border: var(--msc-border-w) solid var(--msc-line);
+	border-radius: var(--msc-btn-radius);
+	background: color-mix(in srgb, var(--msc-text) 4%, var(--msc-surface));
+	color: var(--msc-text);
+	font-size: 1.5rem;
+	line-height: 1;
+	text-decoration: none;
+	transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.msc-pnav__navbtn:hover {
+	border-color: var(--msc-accent);
+	color: var(--msc-accent);
+}
+
+.msc-pnav__navbtn--today {
+	padding: var(--msc-btn-pad-y) var(--msc-btn-pad-x);
+	font-family: var(--wp--preset--font-family--body);
+	font-size: var(--msc-btn-font);
+	font-weight: 600;
+}
+
+.msc-pnav__navbtn--today.is-hidden {
+	/* Unsichtbar, aber im Fluss: Die Kopfzeile springt nicht. */
+	visibility: hidden;
+}
+
+/* Platzhalter ohne Ziel (Zukunftssperre, Editor-Vorschau). */
+.msc-pnav__navbtn[aria-disabled="true"] {
+	opacity: 0.35;
+	pointer-events: none;
+}
+
+/* --- Datums-Wahl: Popover mit Monats-Kalenderblatt + Eingabefeld --------- */
+/* JS-only (ansichten.js): das Popover ist nur mit JavaScript erreichbar;
+ * ohne JS bleiben Vor/Heute/Zurück als echte Links erhalten. */
+
+.msc-pnav__picker {
+	position: absolute;
+	top: calc(100% + 0.6rem);
+	left: 0;
+	z-index: 30;
+	width: min(21rem, calc(100vw - 3rem));
+	padding: var(--wp--preset--spacing--30);
+	border: var(--msc-border-w) solid var(--msc-line);
+	border-radius: var(--msc-radius);
+	background: var(--msc-surface);
+	box-shadow: var(--wp--preset--shadow--lifted, 0 2px 4px rgba(34, 28, 16, 0.08), 0 18px 50px rgba(34, 28, 16, 0.16));
+	color: var(--msc-text);
+}
+
+.msc-pnav__pickerhead {
+	display: flex;
+	flex-direction: column;
+	gap: 0.35rem;
+	margin-bottom: 0.75rem;
+}
+
+/* Jahr oben mittig. */
+.msc-pnav__pickeryear {
+	text-align: center;
+	font-size: var(--wp--preset--font-size--small);
+	letter-spacing: 0.12em;
+	color: var(--msc-text-soft);
+}
+
+.msc-pnav__pickermonth {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+.msc-pnav__pickername {
+	flex: 1;
+	text-align: center;
+	font-family: var(--wp--preset--font-family--display);
+	font-weight: 700;
+	line-height: 1.2;
+	color: var(--msc-text);
+}
+
+.msc-pnav__pickerbtn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: none;
+	width: 2rem;
+	height: 2rem;
+	padding: 0;
+	border: var(--msc-border-w) solid var(--msc-line);
+	border-radius: var(--msc-btn-radius);
+	background: color-mix(in srgb, var(--msc-text) 4%, var(--msc-surface));
+	color: var(--msc-text);
+	font-size: 1.15rem;
+	line-height: 1;
+	cursor: pointer;
+	transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.msc-pnav__pickerbtn:hover {
+	border-color: var(--msc-accent);
+	color: var(--msc-accent);
+}
+
+.msc-pnav__pickerbtn:focus-visible {
+	outline: 2px solid var(--msc-accent);
+	outline-offset: 2px;
+}
+
+.msc-pnav__pickergrid {
+	display: grid;
+	grid-template-columns: repeat(7, minmax(0, 1fr));
+	gap: 2px;
+}
+
+.msc-pnav__pickerwd {
+	padding: 0.25rem 0;
+	font-size: 0.72rem;
+	font-weight: 600;
+	text-align: center;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	color: var(--msc-text-soft);
+}
+
+.msc-pnav__pickerday {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 100%;
+	aspect-ratio: 1;
+	padding: 0;
+	border: 0;
+	border-radius: var(--msc-btn-radius);
+	background: transparent;
+	color: var(--msc-text);
+	font: inherit;
+	font-size: 0.9rem;
+	cursor: pointer;
+	transition: background 0.15s ease;
+}
+
+.msc-pnav__pickerday:hover {
+	background: color-mix(in srgb, var(--msc-accent) 14%, transparent);
+}
+
+.msc-pnav__pickerday:focus-visible {
+	outline: 2px solid var(--msc-accent);
+	outline-offset: 1px;
+}
+
+/* Tage der Nachbar-Monate: entkräftet, aber anklickbar. */
+.msc-pnav__pickerday.is-out {
+	color: color-mix(in srgb, var(--msc-text) 35%, transparent);
+}
+
+/* Heute: dünner Akzent-Ring. */
+.msc-pnav__pickerday.is-today {
+	box-shadow: inset 0 0 0 1px var(--msc-accent);
+}
+
+/* Gewählter Tag (Beginn des aktuellen Zeitraums bzw. Sprungziel). */
+.msc-pnav__pickerday.is-selected {
+	background: var(--msc-accent);
+	color: var(--msc-on-accent);
+	font-weight: 600;
+}
+
+.msc-pnav__pickerfield {
+	display: block;
+	margin-top: 0.75rem;
+}
+
+.msc-pnav__pickerinput {
+	width: 100%;
+	padding: 0.55rem 0.8rem;
+	border: var(--msc-border-w) solid var(--msc-line);
+	border-radius: var(--msc-btn-radius);
+	background: color-mix(in srgb, var(--msc-text) 4%, var(--msc-surface));
+	color: var(--msc-text);
+	font: inherit;
+	font-size: 0.95rem;
+	letter-spacing: 0.04em;
+}
+
+.msc-pnav__pickerinput:focus {
+	border-color: var(--msc-accent);
+	outline: 2px solid var(--msc-accent);
+	outline-offset: 1px;
+}
+
+/* Nicht interpretierbare Eingabe: Signal-Rand, Eingabe bleibt stehen. */
+.msc-pnav__pickerinput.is-invalid {
+	border-color: var(--wp--preset--color--signal, #b3402a);
+}
+
+@media (max-width: 600px) {
+	.msc-pnav__head {
+		grid-template-columns: 1fr;
+	}
+
+	.msc-pnav__switch,
+	.msc-pnav__load,
+	.msc-pnav__labelwrap,
+	.msc-pnav__nav {
+		grid-column: 1;
+		grid-row: auto;
+		justify-self: start;
+	}
+}
+
+/* Ladezustand beim REST-Austausch (Wurzeln der drei Ansichten). */
+.msc-pnav__head,
+.msc-more,
+.msc-egal__grid,
+.msc-zwei__grid,
+.msc-list__list {
+	transition: opacity 0.2s ease;
+}
+
+.msc-egal.is-loading .msc-pnav__head,
+.msc-zwei.is-loading .msc-pnav__head,
+.msc-list.is-loading .msc-pnav__head,
+.msc-egal.is-loading .msc-egal__grid,
+.msc-zwei.is-loading .msc-zwei__grid,
+.msc-list.is-loading .msc-list__list {
+	opacity: 0.55;
+	pointer-events: none;
+}
+
+/* --- „Mehr laden“ (Galerie/Zweispaltig/Liste, JS-only) ------------------ */
+
+.msc-more {
+	display: flex;
+	justify-content: center;
+	margin-top: var(--wp--preset--spacing--50);
+}
+
+.msc-more__btn {
+	padding: var(--msc-btn-pad-y) var(--msc-btn-pad-x);
+	border: var(--msc-border-w) solid var(--msc-accent);
+	border-radius: var(--msc-btn-radius);
+	background: var(--msc-accent);
+	color: var(--msc-on-accent);
+	font-family: var(--wp--preset--font-family--body);
+	font-size: var(--msc-btn-font);
+	font-weight: 600;
+	line-height: 1.4;
+	cursor: pointer;
+	transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.msc-more__btn:hover {
+	background: color-mix(in srgb, var(--msc-accent) 82%, var(--msc-text));
+	border-color: color-mix(in srgb, var(--msc-accent) 82%, var(--msc-text));
+}
+
+.msc-more__btn:focus-visible {
+	outline: 2px solid var(--msc-accent);
+	outline-offset: 2px;
+}
+
+.msc-more__btn[disabled] {
+	opacity: 0.6;
+	cursor: wait;
+}
+
+html.no-js .msc-more {
+	display: none;
+}
+
+/* --- Leuchtkasten (Galerie/Zweispaltig/Liste) --------------------------- */
+
+.msc-lightbox {
+	width: fit-content;
+	max-width: min(92vw, 1400px);
+	height: fit-content;
+	max-height: 92vh;
+	padding: 0;
+	border: 0;
+	border-radius: var(--msc-radius);
+	background: transparent;
+	overflow: visible;
+}
+
+.msc-lightbox__img {
+	display: block;
+	max-width: 100%;
+	max-height: 88vh;
+	border-radius: var(--msc-radius);
+	box-shadow: var(--wp--preset--shadow--lifted, var(--msc-shadow));
+}
+
+.msc-lightbox__close {
+	position: absolute;
+	top: 0.75rem;
+	right: 0.75rem;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 2.75rem;
+	height: 2.75rem;
+	border: 0;
+	border-radius: var(--msc-btn-radius);
+	background: var(--msc-accent);
+	color: var(--msc-on-accent);
+	font-size: 1.4rem;
+	line-height: 1;
+	cursor: pointer;
+}
+
+.msc-lightbox__close:hover {
+	background: color-mix(in srgb, var(--msc-accent) 82%, var(--msc-text));
+}
+
+.msc-lightbox__close:focus-visible {
+	outline: 2px solid var(--msc-on-accent);
+	outline-offset: 2px;
+}
+
+.msc-lightbox::backdrop {
+	background: color-mix(in srgb, var(--msc-text) 82%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.msc-pnav__switchbtn,
+	.msc-pnav__loadbtn,
+	.msc-pnav__navbtn,
+	.msc-more__btn,
+	.msc-pnav__head,
+	.msc-more,
+	.msc-egal__grid,
+	.msc-zwei__grid,
+	.msc-list__list {
+		transition: none;
+	}
+}

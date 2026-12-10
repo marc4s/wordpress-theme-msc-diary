@@ -1,0 +1,64 @@
+/**
+ * MSC Diary – Stil-Varianten für alle drei Ansichten.
+ * Die Klassen is-style-* (papier, minimal, dunkel, kontrast) setzt die
+ * Shortcode-Ebene auf die Wurzel (inc/shortcodes.php). Hier werden nur die
+ * --msc-* Design-Variablen umgesetzt – ein per Attribut gesetzter
+ * Inline-Stil schlägt jede Variante.
+ *
+ * Geladen pauschal in der Enqueue-Kette (functions.php, Handle
+ * msc-diary-variations), nach base.css.
+ *
+ * @package MSC_Diary
+ */
+
+/*
+ * Papier: warmes Schreibmaschinenpapier, weiche Schatten, viel Rundung.
+ */
+.is-style-papier {
+	--msc-surface: var(--wp--preset--color--papier, #f3ead9);
+	--msc-text: var(--wp--preset--color--ink, #241f1a);
+	--msc-text-soft: color-mix(in srgb, var(--msc-text) 60%, var(--msc-surface));
+	--msc-line: color-mix(in srgb, var(--msc-text) 16%, var(--msc-surface));
+	--msc-radius: 14px;
+	--msc-border-w: 1px;
+	--msc-shadow: var(--wp--preset--shadow--lifted, 0 14px 34px rgba(36, 31, 26, 0.14));
+	--msc-btn-radius: 999px;
+}
+
+/*
+ * Minimal: keine Flächen, keine Schatten, keine Rundung – nur Typografie
+ * und Linien.
+ */
+.is-style-minimal {
+	--msc-surface: transparent;
+	--msc-text-soft: color-mix(in srgb, var(--msc-text) 66%, transparent);
+	--msc-line: color-mix(in srgb, var(--msc-text) 18%, transparent);
+	--msc-radius: 0px;
+	--msc-border-w: 0px;
+	--msc-shadow: none;
+	--msc-btn-radius: 0px;
+}
+
+/*
+ * Dunkel: dunkle Tinte als Papier, helle Schrift – wie Nacht im Tagebuch.
+ */
+.is-style-dunkel {
+	--msc-surface: var(--wp--preset--color--ink, #241f1a);
+	--msc-text: var(--wp--preset--color--base-2, #fffdf8);
+	--msc-text-soft: color-mix(in srgb, var(--msc-text) 62%, var(--msc-surface));
+	--msc-line: var(--wp--preset--color--ink-line, #4a4238);
+	--msc-border-w: 1px;
+	--msc-shadow: var(--wp--preset--shadow--lifted, 0 14px 34px rgba(0, 0, 0, 0.3));
+}
+
+/*
+ * Kontrast: Signalfarbe als Akzent, eckige Schaltflächen, kräftige Rahmen,
+ * kein Schatten – für helle, knappe Layouts.
+ */
+.is-style-kontrast {
+	--msc-accent: var(--wp--preset--color--signal, #b3402a);
+	--msc-line: color-mix(in srgb, var(--msc-text) 42%, var(--msc-surface));
+	--msc-border-w: 2px;
+	--msc-shadow: none;
+	--msc-btn-radius: 0px;
+}

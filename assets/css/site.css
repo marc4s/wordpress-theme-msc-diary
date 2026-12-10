@@ -1,0 +1,489 @@
+/**
+ * MSC Diary – Layout und Schablonen-Styles für das klassische Theme (msc-diary-site).
+ *
+ * Ersetzt die frühere FSE-Layout-Automatik (constrained/wide-Layouts,
+ * blockGap, Element-Styles aus theme.json). Farben, Abstände, Schatten und
+ * Fonts kommen ausschließlich aus den theme.json-Tokens
+ * (--wp--preset--…, --wp--style--global--…). Die Button-Optik steckt in
+ * theme.json (elements.button) und gilt über die Klasse wp-element-button.
+ *
+ * Klassen-Vertrag: msc-header__*, msc-nav__*, msc-footer__*, msc-main*,
+ * msc-narrow, msc-sep, msc-grid, msc-card__*, msc-archivehead__*,
+ * msc-single__*, msc-content, msc-terms*, msc-postnav__*, msc-searchform__*,
+ * msc-comments__*, msc-comment__*, msc-404__*, msc-none, msc-search.
+ *
+ * @package MSC_Diary
+ */
+
+/*
+ * Layout-Gerüst: body übernimmt das Root-Padding der früheren
+ * useRootPaddingAwareAlignments (40/50/40/40); .msc-main spannt bis
+ * wideSize, .msc-narrow begrenzt auf contentSize – wie früher die
+ * constrained-Layouts.
+ */
+body {
+	padding: var(--wp--preset--spacing--40) var(--wp--preset--spacing--40) var(--wp--preset--spacing--50);
+}
+
+/* 100vw (alignfull) rechnet mit Scrollbarbreite: horizontalen Überlauf beschneiden. */
+html {
+	overflow-x: clip;
+}
+
+.msc-main {
+	--msc-content-size: var(--wp--style--global--content-size, 680px);
+	--msc-wide-size: var(--wp--style--global--wide-size, 1200px);
+	width: 100%;
+	max-width: var(--msc-wide-size);
+	margin-inline: auto;
+}
+
+.msc-main--home { padding-top: var(--wp--preset--spacing--40); }
+.msc-main--list,
+.msc-main--single,
+.msc-main--page { padding-top: var(--wp--preset--spacing--50); }
+.msc-main--404 {
+	padding-top: var(--wp--preset--spacing--60);
+	padding-bottom: var(--wp--preset--spacing--60);
+}
+
+.msc-narrow {
+	max-width: var(--msc-content-size);
+	margin-inline: auto;
+}
+
+/* alignwide/alignfull füllen die breite Hauptfläche (früher: constrained). */
+.msc-main > .alignwide,
+.msc-main > .alignfull {
+	max-width: none;
+	width: 100%;
+}
+
+/* alignfull bricht ganz aus: volle Fensterbreite ab 782px (Desktop) —
+ * darunter bleibt es bei der breiten Hauptfläche. Der Trick mit den
+ * negativen Rändern funktioniert, weil die Ansichts-Wurzeln die
+ * zentrierte Hauptfläche ganz füllen; der Innenabstand hält den Inhalt
+ * vom Bildschirmrand fern, box-sizing hält das Padding innerhalb 100vw. */
+@media (min-width: 782px) {
+	.msc-main .alignfull {
+		max-width: none;
+		width: 100vw;
+		margin-inline: calc(50% - 50vw);
+		padding-inline: var(--wp--preset--spacing--40);
+		box-sizing: border-box;
+	}
+}
+
+/* Trennlinien wie der frühere wp:separator (is-style-wide). */
+.msc-sep {
+	border: 0;
+	border-top: 1px solid var(--wp--preset--color--line, #e2dbcc);
+	margin: var(--wp--preset--spacing--40) 0;
+}
+
+/*
+ * Kopfzeile: Marke (Logo 72px + Titel/Tagline) links, Menü rechts,
+ * umbruchfreundlich ohne JavaScript.
+ */
+.msc-header {
+	padding-block: var(--wp--preset--spacing--40);
+}
+
+.msc-header__inner {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	align-items: center;
+	gap: var(--wp--preset--spacing--30) var(--wp--preset--spacing--40);
+	max-width: var(--wp--style--global--wide-size, 1200px);
+	margin-inline: auto;
+}
+
+.msc-header__brand {
+	display: flex;
+	align-items: center;
+	gap: var(--wp--preset--spacing--30);
+	min-width: 0;
+}
+
+.msc-header__logo { display: block; flex: none; }
+.msc-header__logo .custom-logo { width: 72px; height: auto; display: block; }
+
+.msc-header__id {
+	display: flex;
+	flex-direction: column;
+	gap: var(--wp--preset--spacing--20);
+	min-width: 0;
+}
+
+.msc-header__title {
+	font-family: var(--wp--preset--font-family--display);
+	font-weight: 600;
+	line-height: 1.15;
+	font-size: var(--wp--preset--font-size--medium);
+	margin: 0;
+}
+
+.msc-header__tagline {
+	font-size: var(--wp--preset--font-size--small);
+	font-weight: 400;
+	color: var(--wp--preset--color--contrast-2, #5f594e);
+}
+
+/* Menü: Kupfer wie früher (Navigation überschrieb die globale Link-Farbe
+   nicht), ohne Unterstreichung; Untermenüs rein per CSS aufklappbar. */
+.msc-nav__list {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	align-items: center;
+	gap: var(--wp--preset--spacing--20) var(--wp--preset--spacing--40);
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.msc-nav__list li { position: relative; }
+
+.msc-nav__list a {
+	display: inline-block;
+	text-decoration: none;
+	padding-block: 0.25rem;
+}
+
+/* Untermenü (Tiefe 2): Hover/Tastaturfokus statt Popup-JS. */
+.msc-nav__list ul {
+	display: none;
+	position: absolute;
+	top: 100%;
+	left: 0;
+	z-index: 10;
+	min-width: 12rem;
+	margin: 0;
+	padding: var(--wp--preset--spacing--20);
+	list-style: none;
+	background: var(--wp--preset--color--base-2, #fffdf8);
+	border: 1px solid var(--wp--preset--color--line, #e2dbcc);
+	border-radius: 8px;
+	box-shadow: var(--wp--preset--shadow--soft, none);
+}
+
+.msc-nav__list ul .msc-nav__list,
+.msc-nav__list ul ul {
+	top: 0;
+	left: 100%;
+}
+
+.msc-nav__list li:hover > ul,
+.msc-nav__list li:focus-within > ul {
+	display: block;
+}
+
+/* Fußzeile: zentriert, klein, Tinte weich. */
+.msc-footer {
+	max-width: var(--wp--style--global--content-size, 680px);
+	margin-inline: auto;
+	padding-block: var(--wp--preset--spacing--40);
+	text-align: center;
+	color: var(--wp--preset--color--contrast-2, #5f594e);
+	font-size: var(--wp--preset--font-size--small);
+}
+
+.msc-footer__line { margin: 0; }
+.msc-footer__line + .msc-footer__line { margin-top: var(--wp--preset--spacing--20); }
+
+/*
+ * Übersichtsseiten: 2-Spalten-Raster aus Beitrags-Kacheln.
+ * Reihenabstand = blockGap (40) + frühere padding-bottom der Karte (40).
+ */
+.msc-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: calc(2 * var(--wp--preset--spacing--40)) var(--wp--preset--spacing--40);
+	margin-block-start: var(--wp--preset--spacing--40);
+}
+
+.msc-card { padding-bottom: 0; }
+.msc-card > * + * { margin-top: var(--wp--preset--spacing--20); }
+
+.msc-card__media {
+	display: block;
+	aspect-ratio: 4 / 3;
+	border-radius: 12px;
+	overflow: hidden;
+}
+
+.msc-card__img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+}
+
+.msc-card__date {
+	margin: 0;
+	font-size: var(--wp--preset--font-size--small);
+	color: var(--wp--preset--color--contrast-2, #5f594e);
+}
+
+.msc-card__title {
+	font-family: var(--wp--preset--font-family--display);
+	font-size: var(--wp--preset--font-size--large);
+	line-height: 1.25;
+	margin: 0;
+}
+
+.msc-card__excerpt { margin: 0; }
+.msc-card__more { white-space: nowrap; }
+
+/* Pagination wie früher query-pagination (Prev / Zahlen / Next verteilt);
+   WP gibt nav.pagination (Beiträge und Kommentare) aus. */
+.msc-main .pagination {
+	margin-block-start: var(--wp--preset--spacing--40);
+	font-size: var(--wp--preset--font-size--small);
+}
+
+.msc-main .pagination .nav-links {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	align-items: center;
+	gap: var(--wp--preset--spacing--20) var(--wp--preset--spacing--30);
+}
+
+.msc-main .pagination .page-numbers.current,
+.msc-main .pagination .page-numbers.dots {
+	color: var(--wp--preset--color--contrast-2, #5f594e);
+}
+
+/* Leerzustände. */
+.msc-none { margin: var(--wp--preset--spacing--40) 0 0; }
+
+/*
+ * Einzelansicht: Kopf (Datum/Titel/Kategorien) schmal, Beitragsbild breit
+ * 16:9 mit 16px-Radius, Inhalt schmal, Schlagwörter, Trenner, Navigation,
+ * Kommentare.
+ */
+.msc-single > * + * { margin-top: var(--wp--preset--spacing--40); }
+.msc-single__head > * + * { margin-top: var(--wp--preset--spacing--20); }
+.msc-single__date {
+	margin: 0;
+	font-size: var(--wp--preset--font-size--small);
+	color: var(--wp--preset--color--contrast-2, #5f594e);
+}
+
+.msc-single__title {
+	font-size: var(--wp--preset--font-size--xx-large);
+	line-height: 1.15;
+	margin: 0;
+}
+
+.msc-single__media {
+	aspect-ratio: 16 / 9;
+	border-radius: 16px;
+	overflow: hidden;
+}
+
+.msc-single__img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+	margin: 0;
+}
+
+/* Inhalt: Fluss-Abstände wie früher is-layout-flow (gap 40), sonst
+   browserseitige Default-Margens aussetzen. */
+.msc-content > * + * { margin-top: var(--wp--preset--spacing--40); }
+.msc-content :where(p, figure, blockquote, pre, hr, table, ul, ol, dl) { margin-block: 0; }
+
+.msc-terms {
+	margin: 0;
+	font-size: var(--wp--preset--font-size--small);
+}
+
+.msc-terms--tags { color: var(--wp--preset--color--contrast-2, #5f594e); }
+
+/* Beitrags-Navigation: Prev/Next verteilt, klein. */
+.msc-postnav {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: var(--wp--preset--spacing--30);
+	font-size: var(--wp--preset--font-size--small);
+}
+
+.msc-postnav__link {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4em;
+	min-width: 0;
+}
+
+.msc-postnav__link--next { text-align: right; }
+.msc-postnav__title {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.msc-postnav__spacer { flex: 1 1 0; }
+
+/* Archiv-/Such-/404-Kopfzeilen: schmal wie früher im constrained-Main. */
+.msc-archivehead { max-width: var(--msc-content-size); margin-inline: auto; }
+.msc-archivehead__title {
+	font-size: var(--wp--preset--font-size--x-large);
+	line-height: 1.15;
+	margin: 0 0 var(--wp--preset--spacing--20);
+}
+
+.msc-archivehead__desc {
+	color: var(--wp--preset--color--contrast-2, #5f594e);
+	margin: 0 0 var(--wp--preset--spacing--40);
+}
+
+.msc-search { max-width: var(--msc-content-size); margin: 0 0 var(--wp--preset--spacing--40); }
+.msc-search .msc-searchform { margin: 0; }
+
+/* Suchformular: Pillen wie der frühere wp:search (Radius 999). */
+.msc-searchform {
+	display: flex;
+	gap: var(--wp--preset--spacing--20);
+	margin: 0 0 var(--wp--preset--spacing--40);
+}
+
+.msc-searchform__input {
+	flex: 1 1 auto;
+	min-width: 0;
+	border: 1px solid var(--wp--preset--color--line, #e2dbcc);
+	border-radius: 999px;
+	background: var(--wp--preset--color--base-2, #fffdf8);
+	color: var(--wp--preset--color--contrast);
+	padding: 0.75rem 1.25rem;
+	font: inherit;
+	font-size: var(--wp--preset--font-size--small);
+}
+
+.msc-searchform__input:focus-visible,
+.msc-searchform .wp-element-button:focus-visible {
+	outline: 2px solid var(--wp--preset--color--accent, #a3552b);
+	outline-offset: 2px;
+}
+
+/* Ansicht-Umschalter der Startseite: Pillen, aktiv gefüllt. */
+.msc-viewswitch {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--wp--preset--spacing--20);
+	margin: 0 0 var(--wp--preset--spacing--50);
+}
+
+.msc-viewswitch__btn {
+	display: inline-block;
+	border: 1px solid var(--wp--preset--color--line, #e2dbcc);
+	border-radius: 999px;
+	background: var(--wp--preset--color--base-2, #fffdf8);
+	color: var(--wp--preset--color--contrast);
+	padding: 0.6rem 1.25rem;
+	font-size: var(--wp--preset--font-size--small);
+	text-decoration: none;
+}
+
+.msc-viewswitch__btn:hover { text-decoration: underline; }
+
+.msc-viewswitch__btn.is-active {
+	background: var(--wp--preset--color--accent, #a3552b);
+	border-color: var(--wp--preset--color--accent, #a3552b);
+	color: var(--wp--preset--color--base, #fffdf8);
+}
+
+.msc-viewswitch__btn:focus-visible {
+	outline: 2px solid var(--wp--preset--color--accent, #a3552b);
+	outline-offset: 2px;
+}
+
+/* 404. */
+.msc-404__title {
+	font-size: var(--wp--preset--font-size--xx-large);
+	line-height: 1.15;
+	margin: 0 0 var(--wp--preset--spacing--30);
+}
+
+.msc-404__text {
+	color: var(--wp--preset--color--contrast-2, #5f594e);
+	margin: 0 0 var(--wp--preset--spacing--40);
+}
+
+/*
+ * Kommentare: Titel, Kartenliste (Autor/Datum/Inhalt/Links), Formular;
+ * Breite über das umgebende .msc-narrow.
+ */
+.msc-comments__title { margin: 0 0 var(--wp--preset--spacing--30); }
+
+.msc-comments__list {
+	list-style: none;
+	margin: 0 0 var(--wp--preset--spacing--30);
+	padding: 0;
+}
+
+.msc-comment__card {
+	border: 1px solid var(--wp--preset--color--line, #e2dbcc);
+	border-radius: 12px;
+	background: var(--wp--preset--color--base-2, #fffdf8);
+	padding: var(--wp--preset--spacing--30);
+}
+
+.msc-comment__head {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: var(--wp--preset--spacing--20);
+	font-size: var(--wp--preset--font-size--small);
+}
+
+.msc-comment__author { font-weight: 600; }
+.msc-comment__date { color: var(--wp--preset--color--contrast-2, #5f594e); }
+.msc-comment__content { margin-top: var(--wp--preset--spacing--20); }
+.msc-comment__moderation { color: var(--wp--preset--color--contrast-2, #5f594e); }
+.msc-comment__links { margin-top: var(--wp--preset--spacing--20); font-size: var(--wp--preset--font-size--small); }
+
+/* Verschachtelung (Tiefe 2) einrücken. */
+.msc-comments__list .children {
+	list-style: none;
+	margin: var(--wp--preset--spacing--20) 0 0;
+	padding: 0 0 0 var(--wp--preset--spacing--30);
+}
+
+.msc-comments__list > li + li { margin-top: var(--wp--preset--spacing--20); }
+
+.msc-comments__reply-title { margin: 0 0 var(--wp--preset--spacing--20); }
+
+.msc-comments form p { margin: 0 0 var(--wp--preset--spacing--20); }
+.msc-comments form p:last-child { margin-bottom: 0; }
+.msc-comments form label { display: block; font-size: var(--wp--preset--font-size--small); }
+.msc-comments form textarea,
+.msc-comments form input:not([type="submit"]):not([type="checkbox"]) {
+	width: 100%;
+	border: 1px solid var(--wp--preset--color--line, #e2dbcc);
+	border-radius: 8px;
+	background: var(--wp--preset--color--base-2, #fffdf8);
+	color: var(--wp--preset--color--contrast);
+	padding: 0.6rem 0.9rem;
+	font: inherit;
+}
+
+.msc-comments form .logged-in-as a { text-decoration: none; }
+
+/* Seitenumbruch-Links im Inhalt. */
+.msc-pagelinks { font-size: var(--wp--preset--font-size--small); }
+
+/*
+ * Mobile: Menü unter der Marke, Kacheln einspaltig, Beitragsbild 16:9
+ * bleibt, Typo skaliert über die fluiden Presets von selbst.
+ */
+@media (max-width: 700px) {
+	.msc-header__inner { flex-direction: column; align-items: flex-start; }
+	.msc-nav__list { justify-content: flex-start; }
+	.msc-grid { grid-template-columns: minmax(0, 1fr); gap: var(--wp--preset--spacing--40); }
+	.msc-postnav__title { white-space: normal; }
+}

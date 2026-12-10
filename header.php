@@ -1,0 +1,54 @@
+<?php
+/**
+ * Kopfzeile: Logo, Site-Titel, Tagline, Hauptmenü.
+ *
+ * Markup wie früher parts/header.html (Logo 72px, Titel ohne H-Ebene,
+ * Tagline klein in Tinte weich). Das Menü umbricht auf schmalen Screens
+ * unter die Marke – ohne JavaScript vollständig nutzbar.
+ *
+ * @package MSC_Diary
+ */
+?>
+<!doctype html>
+<html <?php language_attributes(); ?>>
+<head>
+	<meta charset="<?php bloginfo( 'charset' ); ?>">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<?php wp_head(); ?>
+</head>
+<body <?php body_class(); ?>>
+<?php wp_body_open(); ?>
+<a class="skip-link screen-reader-text" href="#msc-inhalt"><?php esc_html_e( 'Zum Inhalt springen', 'msc-diary' ); ?></a>
+
+<header class="msc-header">
+	<div class="msc-header__inner">
+		<div class="msc-header__brand">
+			<?php if ( has_custom_logo() ) : ?>
+				<span class="msc-header__logo"><?php the_custom_logo(); ?></span>
+			<?php endif; ?>
+			<span class="msc-header__id">
+				<span class="msc-header__title"><a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php bloginfo( 'name' ); ?></a></span>
+				<?php
+				$msc_diary_tagline = get_bloginfo( 'description', 'display' );
+				if ( $msc_diary_tagline ) :
+					?>
+					<span class="msc-header__tagline"><?php echo esc_html( $msc_diary_tagline ); ?></span>
+				<?php endif; ?>
+			</span>
+		</div>
+
+		<nav class="msc-nav" aria-label="<?php esc_attr_e( 'Hauptmenü', 'msc-diary' ); ?>">
+			<?php
+			wp_nav_menu(
+				array(
+					'theme_location' => 'primary',
+					'container'      => false,
+					'menu_class'     => 'msc-nav__list',
+					'depth'          => 2,
+					'fallback_cb'    => 'msc_diary_page_menu_fallback',
+				)
+			);
+			?>
+		</nav>
+	</div>
+</header>

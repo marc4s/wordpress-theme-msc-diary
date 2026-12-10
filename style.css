@@ -1,0 +1,39 @@
+/*
+Theme Name: MSC Diary
+Description: Modernes, stabiles Tagebuch-Theme für WordPress im klassischen Stil: Kalenderblatt-Ansicht (wochen-, monats- oder quartalsweise), Blättergalerie mit Buch-Effekt (neuester Eintrag mittig-oben, ältere werden beim Scrollen kleiner), Galerie als frei konfigurierbares Raster, zweispaltige Ansicht und Listenansicht – als Shortcodes in jedem Beitrag, auf jeder Seite. Kein Block-Editor nötig.
+Author: MSC
+Version: 2.8.0
+Requires at least: 6.6
+Tested up to: 7.1
+Requires PHP: 8.0
+License: GNU General Public License v2 or later
+License URI: http://www.gnu.org/licenses/gpl-2.0.html
+Text Domain: msc-diary
+Tags: blog, diary, custom-menu, custom-logo, featured-images, grid-layout, translation-ready
+*/
+
+/* Das Design regelt theme.json (Farben, Abstände, Fonts, Buttons); hier nur
+   kleine, globale Basis-Ergänzungen. Layout und Schablonen stecken in
+   assets/css/site.css, die Ansichten der fünf Shortcodes in assets/css/
+   (base, kalenderblatt, blaettergalerie, eintraege-galerie, zweispaltig,
+   liste, variations). */
+
+body {
+	-webkit-font-smoothing: antialiased;
+	text-rendering: optimizeLegibility;
+}
+
+/* Fokus-Sichtbarkeit für Tastaturnutzung in allen Ansichten */
+.msc-kal a:focus-visible,
+.msc-bgal a:focus-visible,
+.msc-egal a:focus-visible,
+.msc-zwei a:focus-visible,
+.msc-list a:focus-visible,
+.msc-more:focus-visible,
+.msc-nav__list a:focus-visible,
+.msc-card a:focus-visible,
+.msc-postnav a:focus-visible {
+	outline: 2px solid var(--wp--preset--color--accent);
+	outline-offset: 2px;
+	border-radius: 4px;
+}
