@@ -33,17 +33,21 @@ shortcode-fähigen Plugins gleichermaßen:
 * **Listenansicht** – Kompakte Zeilen: kleines quadratisches Thumbnail links,
   daneben Titel, Meta-Zeile (Datum, Kommentarzahl) und kurzer Auszug;
   ebenfalls mit Zeitraum-Steuerelement, Leuchtkasten und „Mehr laden“.
-* **Kalender** – Das Jahr auf einen Blick: zwölf Monatsblätter, Tage mit
+* **Jahr** – Das Jahr auf einen Blick: zwölf Monatsblätter, Tage mit
   Einträgen dunkel hervorgehoben und mit Beitragsbild. Monate öffnen das
   Kalenderblatt des Monats, Tage öffnen den Beitrag (oder, bei mehreren
   Einträgen, die Woche im Kalenderblatt).
 
 Die Startseite (Beitragsindex) bietet einen Umschalter zwischen Kalenderblatt,
-Galerie, zweispaltiger Ansicht, Listenansicht und Kalender – alle fünf
+Galerie, zweispaltiger Ansicht, Listenansicht und Jahr – alle fünf
 Ansichten existieren, nur eine ist jeweils sichtbar
 (?ansicht=kalender|galerie|zwei|liste|jahr, Vorgabe: Kalenderblatt,
 funktioniert auch ohne JavaScript);
 Archive, Suche, Einzelansicht, Seiten und Kommentare sind fertig gestaltet.
+Unter dem Menü steht zusätzlich der „Heutige Rückblick“: ein kleiner,
+täglicher Verweis auf einen zufällig gewählten früheren Beitrag (an einem
+Tag für alle Besucher gleich, über die Tage wandert die Auswahl durch die
+vorhandenen Beiträge; ohne Beiträge bleibt die Zeile weg).
 Alles läuft über WordPress-Kern-Funktionen (Beiträge, Beitragsbilder,
 Kategorien/Schlagwörter, REST-API). Keine eigenen Datenbanktabellen, keine
 externen Bibliotheken, kein Build-Schritt.
@@ -65,12 +69,18 @@ externen Bibliotheken, kein Build-Schritt.
    Seitenliste zurück.
 5. Vorgaben der Startseite einstellen: *Design → Customizer →
    „Tagebuch-Startseite“* – Standard-Ansicht (Kalenderblatt, Galerie,
-   Zweispaltig, Liste, Kalender), Einträge pro Ladevorgang der Raster-Ansichten
+   Zweispaltig, Liste, Jahr), Einträge pro Ladevorgang der Raster-Ansichten
    (25/50/100/alle, Vorgabe 100) und Inhaltsbreite („Breite Fläche“ =
    bisheriger Zustand bis 1200 Pixel, „Ganze Fensterbreite“ = Ansichten
    nutzen das ganze Fenster, ab 782 Pixel Bildschirmbreite). Besucher
    weisen den Umschalter jederzeit selbst zurecht; Shortcode-Attribute
    (anzahl="…", align="…") und Deep-Links (?anzahl=…) gehen den Vorgaben vor.
+6. Farbliche Stimmung wählen: *Design → Customizer → „Tagebuch-Farben“* –
+   eine Farbvariation für das ganze Tagebuch (alle Ansichten und Templates,
+   nicht nur die Startseite). „Papier & Kupfer (Standard)“ behält das
+   mitgelieferte Design; Salbei, Ozean, Beere und Nacht tauschen nur die
+   Farbtöne, kein Layout. Stil-Varianten und Design-Attribute der
+   Shortcodes bleiben daneben wirksam.
 
 == Shortcodes ==
 
@@ -280,7 +290,7 @@ Attribute:
 
 === [msc_jahr] ===
 
-Jahres-Kalender („Kalender“): das ganze Jahr auf einen Blick, als zwölf
+Jahres-Kalender („Jahr“): das ganze Jahr auf einen Blick, als zwölf
 Monatsblätter mit allen Tagen. Tage mit Einträgen sind dunkel hervorgehoben
 und tragen – falls vorhanden – das Beitragsbild des ersten Eintrags dieses
 Tages, mit einer Zahl, wenn es mehrere sind.
@@ -292,7 +302,8 @@ Tages, mit einer Zahl, wenn es mehrere sind.
   der Woche mit genau diesem Tag aufgeschlagen
   (?kalendertag=2026-12-09#msc-kal-tag).
 
-Oben steht die Jahreszahl: „Vor/Heute/Zurück“ blättern die Jahre als echte
+Oben steht die Jahreszahl mit Schritt-Knöpfen: „‹ Jahr ›“ passt das Jahr
+per Klick an, „Vor/Heute/Zurück“ daneben blättern ebenfalls als echte
 Links (?jahr=2025 – auch ohne JavaScript); ein Klick auf die Jahreszahl
 öffnet eine kleine Auswahl der Jahre mit Einträgen (nur mit JavaScript,
 wie die Datums-Wahl im Zeitraum-Steuerelement). Ohne eine Jahresangabe
@@ -333,22 +344,35 @@ Attribut ohne Wert = ja; „nein“, „aus“, „no“, „off“, „false“
 == Changelog ==
 
 = 2.9.0 =
-* **Neue Ansicht „Kalender“ (Jahres-Kalender)**: [msc_jahr] zeigt das Jahr
+* **Neue Ansicht „Jahr“ (Jahres-Kalender)**: [msc_jahr] zeigt das Jahr
   als zwölf Monatsblätter; Tage mit Einträgen sind dunkel hervorgehoben und
   tragen das Beitragsbild des ersten Eintrags (Attribut showThumbs, plus
   category/allowFuture und die gemeinsamen Design-Attribute). Kopf mit
-  Jahreszahl und Vor/Heute/Zurück (?jahr=2025, echte Links — auch ohne
-  JavaScript); Klick auf die Jahreszahl öffnet eine Auswahl der Jahre mit
-  Einträgen (JavaScript-only). Monats-Klick öffnet das Kalenderblatt des
-  Monats, Tag-Klick den Beitrag bzw. – bei mehreren Einträgen – das
-  Kalenderblatt der Woche mit dem Tag aufgeschlagen (neue URL-Variable
-  ?kalendertag=YYYY-MM-DD mit Anker msc-kal-tag, auch ohne JavaScript).
-  Tastenkürzel ←/→/T (sofern kein Kalenderblatt auf derselben Seite liegt),
-  Startseiten-Umschalter umfasst jetzt fünf Ansichten
-  (?ansicht=…|jahr), Customizer-Standard-Ansicht entsprechend erweitert.
-  Neu: inc/block-jahr.php, assets/css/jahr.css, assets/js/jahr.js,
-  REST-Route /jahr; Kalenderblatt-Tages-Abschnitte tragen jetzt
-  data-date="YYYY-MM-DD".
+  Jahreszahl und Schritt-Knöpfen ‹/› direkt daneben sowie Vor/Heute/Zurück
+  (?jahr=2025, echte Links — auch ohne JavaScript); Klick auf die Jahreszahl
+  öffnet eine Auswahl der Jahre mit Einträgen (JavaScript-only).
+  Monats-Klick öffnet das Kalenderblatt des Monats, Tag-Klick den Beitrag
+  bzw. – bei mehreren Einträgen – das Kalenderblatt der Woche mit dem Tag
+  aufgeschlagen (neue URL-Variable ?kalendertag=YYYY-MM-DD mit Anker
+  msc-kal-tag, auch ohne JavaScript). Tastenkürzel ←/→/T (sofern kein
+  Kalenderblatt auf derselben Seite liegt), Startseiten-Umschalter umfasst
+  jetzt fünf Ansichten (?ansicht=…|jahr), Customizer-Standard-Ansicht
+  entsprechend erweitert. Neu: inc/block-jahr.php, assets/css/jahr.css,
+  assets/js/jahr.js, REST-Route /jahr; Kalenderblatt-Tages-Abschnitte
+  tragen jetzt data-date="YYYY-MM-DD".
+* **Heutiger Rückblick**: dezente Textzeile unter dem Menü (header.php)
+  verlinkt täglich einen zufällig gewählten früheren Beitrag — an einem
+  Tag für alle Besucher gleich, über die Tage wandert die Auswahl durch
+  die vorhandenen Beiträge; ohne Beiträge bleibt die Zeile weg (nur
+  WordPress-Kern, funktioniert ohne JavaScript).
+* **Farbvariationen im Customizer** (neuer Abschnitt „Tagebuch-Farben“,
+  site-weit): das Papier-&-Kupfer-Design bleibt Vorgabe; wählbar sind
+  Salbei, Ozean, Beere und Nacht — reine Farbwechsel für alle Ansichten
+  und Templates, kein Layout. Stil-Varianten (is-style-*) und
+  Design-Attribute bleiben wirksam; „Nacht“ kehrt Fläche und Schrift wie
+  die Stil-Variante „dunkel“ um und verdunkelt zusätzlich den
+  Leuchtkasten-Vorhang. Umsetzung über eine body-Klasse (msc-scheme-*)
+  und assets/css/schemes.css; ohne eigene Wahl ändert sich nichts.
 
 = 2.8.0 =
 * **Datums-/Zeitraum-Auswahl** im Zeitraum-Steuerelement (Galerie,

@@ -52,3 +52,8 @@
 		</nav>
 	</div>
 </header>
+<?php
+/* „Heutiger Rückblick“ – täglicher Zufallsbeitrag, dezent unter dem Menü
+ * (msc_diary_rueckblick(), komplett escaped; ohne Beiträge leer). */
+echo msc_diary_rueckblick(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+?>

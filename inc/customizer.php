@@ -1,14 +1,20 @@
 <?php
 /**
- * Customizer: Grundeinstellungen der Tagebuch-Startseite.
+ * Customizer: Grundeinstellungen der Tagebuch-Startseite und Farbvariation.
  *
  * Die Startseite (home.php) zeigt vier Ansichten hinter einem Umschalter.
  * Hier lassen sich die Vorgaben einstellen, ohne am Template zu arbeiten:
  *
- * - Standard-Ansicht (kalender | galerie | zwei | liste)
+ * - Standard-Ansicht (kalender | galerie | zwei | liste | jahr)
  * - Einträge pro Ladevorgang der Raster-Ansichten (25/50/100/alle) –
  *   die Voreinstellung der Lade-Auswahl im Zeitraum-Steuerelement;
  *   Deep-Links (?anzahl=…) und Shortcode-Attribute (anzahl="…") gehen vor.
+ * - Inhaltsbreite (breite Fläche | ganze Fensterbreite)
+ *
+ * Daneben (site-weit, nicht nur Startseite): die Farbvariation
+ * („Tagebuch-Farben“) – wählt eine der Palette in msc_diary_color_schemes();
+ * „standard“ lässt das theme.json-Design unverändert, alle anderen setzen
+ * die Klasse msc-scheme-<slug> auf <body> (Stile in assets/css/schemes.css).
  *
  * Alles läuft über WordPress-Kern (get_theme_mod, keine eigenen Tabellen).
  *
@@ -35,6 +41,23 @@ function msc_diary_home_views(): array {
  */
 function msc_diary_home_anzahl_steps(): array {
 	return array( 25, 50, 100, 0 );
+}
+
+/**
+ * Farbvariationen: Slug => Bezeichnung. „standard“ ist das theme.json-
+ * Design (Papier & Kupfer) und setzt keine body-Klasse; die übrigen Slugs
+ * entsprechen den Blöcken body.msc-scheme-* in assets/css/schemes.css.
+ *
+ * @return array<string, string>
+ */
+function msc_diary_color_schemes(): array {
+	return array(
+		'standard' => __( 'Papier & Kupfer (Standard)', 'msc-diary' ),
+		'salbei'   => __( 'Salbei', 'msc-diary' ),
+		'ozean'    => __( 'Ozean', 'msc-diary' ),
+		'beere'    => __( 'Beere', 'msc-diary' ),
+		'nacht'    => __( 'Nacht', 'msc-diary' ),
+	);
 }
 
 /**
@@ -72,7 +95,7 @@ function msc_diary_customize_register( WP_Customize_Manager $wp_customize ): voi
 				'galerie'  => __( 'Galerie', 'msc-diary' ),
 				'zwei'     => __( 'Zweispaltig', 'msc-diary' ),
 				'liste'    => __( 'Liste', 'msc-diary' ),
-				'jahr'     => __( 'Kalender (Jahresübersicht)', 'msc-diary' ),
+				'jahr'     => __( 'Jahr (Jahres-Kalender)', 'msc-diary' ),
 			),
 		)
 	);
@@ -122,6 +145,34 @@ function msc_diary_customize_register( WP_Customize_Manager $wp_customize ): voi
 			),
 		)
 	);
+
+	/* Farbvariation (site-weit: alle Ansichten und Templates). */
+	$wp_customize->add_section(
+		'msc_diary_farben',
+		array(
+			'title'       => __( 'Tagebuch-Farben', 'msc-diary' ),
+			'description' => __( 'Farbliche Stimmung des gesamten Tagebuchs. „Standard“ behält das Papier-&-Kupfer-Design; die Varianten tauschen nur die Farbtöne, kein Layout.', 'msc-diary' ),
+			'priority'    => 36,
+		)
+	);
+
+	$wp_customize->add_setting(
+		'msc_diary_color_scheme',
+		array(
+			'default'           => 'standard',
+			'sanitize_callback' => 'msc_diary_sanitize_color_scheme',
+		)
+	);
+
+	$wp_customize->add_control(
+		'msc_diary_color_scheme',
+		array(
+			'label'   => __( 'Farbvariation', 'msc-diary' ),
+			'section' => 'msc_diary_farben',
+			'type'    => 'select',
+			'choices' => msc_diary_color_schemes(),
+		)
+	);
 }
 add_action( 'customize_register', 'msc_diary_customize_register' );
 
@@ -154,3 +205,32 @@ function msc_diary_sanitize_home_anzahl( $value ): int {
 function msc_diary_sanitize_home_width( $value ): string {
 	return in_array( $value, array( 'wide', 'full' ), true ) ? $value : 'wide';
 }
+
+/**
+ * Farbvariation bereinigen (Slug aus msc_diary_color_schemes()).
+ *
+ * @param mixed $value Eingabewert.
+ * @return string
+ */
+function msc_diary_sanitize_color_scheme( $value ): string {
+	return is_string( $value ) && array_key_exists( $value, msc_diary_color_schemes() ) ? $value : 'standard';
+}
+
+/**
+ * Farbvariation als Klasse auf <body> (body_class-Filter).
+ *
+ * „standard“ (Vorgabe) fügt nichts hinzu — das theme.json-Design bleibt
+ * unangetastet, und Seiten ohne eigene Variation zahlen kein Extra-CSS.
+ * Die Klassen selbst stehen in assets/css/schemes.css.
+ *
+ * @param string[] $classes Bestehende Body-Klassen.
+ * @return string[]
+ */
+function msc_diary_scheme_body_class( array $classes ): array {
+	$scheme = get_theme_mod( 'msc_diary_color_scheme', 'standard' );
+	if ( is_string( $scheme ) && 'standard' !== $scheme && array_key_exists( $scheme, msc_diary_color_schemes() ) ) {
+		$classes[] = 'msc-scheme-' . $scheme;
+	}
+	return $classes;
+}
+add_filter( 'body_class', 'msc_diary_scheme_body_class' );

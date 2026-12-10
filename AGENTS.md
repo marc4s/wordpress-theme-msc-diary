@@ -16,7 +16,7 @@ Beiträge/Seiten eingebunden werden:
 | `[msc_eintraege_galerie]` | Galerie: konfigurierbares Raster (Spalten, Bildgröße, Zeitraum, Lightbox, „Mehr laden"); optional Zeitraum-Steuerelement + Lade-Auswahl 25/50/100/alle (periodNav) |
 | `[msc_zweispaltig]` | Zweispaltige Ansicht: zwei Spalten großer Entry-Cards als Blog-Magazin-Grid; standardmäßig mit periodNav |
 | `[msc_liste]` | Listenansicht: kompakte Zeilen (kleines quadratisches Thumbnail, Titel, Meta-Punktlinie, Auszug); standardmäßig mit periodNav |
-| `[msc_jahr]` | Jahres-Kalender („Kalender"): zwölf Monatsblätter, besetzte Tage dunkel + Thumbnail; Monat → Kalenderblatt, Tag → Beitrag bzw. Kalenderblatt-Woche (?kalendertag=) |
+| `[msc_jahr]` | Jahres-Kalender („Jahr"): zwölf Monatsblätter, besetzte Tage dunkel + Thumbnail; Monat → Kalenderblatt, Tag → Beitrag bzw. Kalenderblatt-Woche (?kalendertag=) |
 
 Die drei Raster-Ansichten (Galerie, Zweispaltig, Liste) teilen sich das
 Zeitraum-Steuerelement (`inc/period-nav.php`, Klassen `msc-pnav__*`) und das
@@ -41,9 +41,11 @@ theme.json                 Design-Tokens (Farben base/base-2/contrast/contrast-2
                            layout contentSize 680 / wideSize 1200) — kein FSE mehr, aber WP
                            druckt daraus weiterhin die Preset-CSS-Variablen
 functions.php              Theme-Setup, Asset-Handles, Enqueue-Kette, no-js-Swap
-header.php / footer.php    Kopfzeile (Custom-Logo, Nav) / Fußzeile
+header.php / footer.php    Kopfzeile (Custom-Logo, Nav; darunter dezent der
+                           „Heutige Rückblick“ — täglicher Zufallsbeitrag,
+                           msc_diary_rueckblick()) / Fußzeile
 index.php / home.php       Fallback-Loop / Blog-Index (Umschalter Kalenderblatt /
-                           Galerie / Zweispaltig / Liste / Kalender via ?ansicht=;
+                           Galerie / Zweispaltig / Liste / Jahr via ?ansicht=;
                            Vorgabe-Ansicht, Eintragszahl und Inhaltsbreite aus dem
                            Customizer, Deep-Links gehen vor)
 archive.php / search.php   Kategorie/Schlagwort/Datum-Archive / Suchergebnisse
@@ -73,15 +75,25 @@ inc/customizer.php         Customizer-Abschnitt „Tagebuch-Startseite“: Stand
                            Eintragszahl der Raster-Ansichten
                            (msc_diary_home_anzahl, 25/50/100/0 — 2.6.0) und Inhaltsbreite
                            (msc_diary_home_width, wide|full — 2.7.0; full = volle
-                           Fensterbreite via CSS-Ausbruch in site.css, ab 782px)
+                           Fensterbreite via CSS-Ausbruch in site.css, ab 782px).
+                           Daneben „Tagebuch-Farben“ (site-weit — 2.9.0):
+                           msc_diary_color_schemes() (Slugs ↔ Blöcke in schemes.css!),
+                           Setting msc_diary_color_scheme (Vorgabe „standard“ = keine
+                           body-Klasse), body_class-Filter setzt msc-scheme-<slug>
 inc/template-tags.php      Loop-Karte, Begriffe-Zeile, Beitragsnavigation, Kommentar-
-                           Callback, Suchformular, Seiten-Menü-Fallback
+                           Callback, Suchformular, Seiten-Menü-Fallback,
+                           „Heutiger Rückblick“ (msc_diary_rueckblick)
 assets/css/site.css        NEU: Layout der PHP-Templates (Header, Nav, Footer, Grid,
                            Kacheln, Single, Pagination, Kommentare)
 assets/css/base.css        geteilte Styles (Handle msc-diary-base): Entry-Card, Leer-Meldung,
                            Zeitraum-Steuerelement (msc-pnav), „Mehr laden“, Lightbox
 assets/css/variations.css  Stil-Varianten (papier/minimal/dunkel/kontrast) via is-style-*
                            (generisch über --msc-* — gilt automatisch für neue Wurzeln)
+assets/css/schemes.css     Farbvariationen (Customizer „Tagebuch-Farben“ — 2.9.0):
+                           definiert die theme.json-Presets (7 Kernfarben + papier/
+                           ink/ink-line, Nacht zusätzlich Schatten + --msc-backdrop)
+                           auf body.msc-scheme-<slug> neu; Slugs ↔ inc/customizer.php
+                           (msc_diary_color_schemes) zusammen halten
 assets/css/<view>.css      Ansichts-Styles (kalenderblatt, blaettergalerie, eintraege-galerie,
                            zweispaltig, liste, jahr)
 assets/js/rest.js          window.mscDiaryRequest(route, params) – sendet X-WP-Nonce, wenn gesetzt
@@ -100,8 +112,9 @@ dist/                      Nur Ausgabe (ZIP), nie einchecken/bearbeiten;
 
 Styles als feste Kette (jede hängt an der vorherigen):
 `msc-diary-style` (style.css) → `msc-diary-site` → `msc-diary-base` →
-`msc-diary-variations` → die sechs Ansichts-CSS (kalenderblatt, blaettergalerie,
-eintraege-galerie, zweispaltig, liste, jahr).
+`msc-diary-variations` → `msc-diary-schemes` (Farbvariationen) →
+die sechs Ansichts-CSS (kalenderblatt, blaettergalerie,
+eintraege-galerie, zweispaltig, liste, jahr; hängen an variations).
 Scripts pauschal im Footer: `msc-diary-rest` (+ `mscDiary.root` via wp_localize_script),
 daran hängend kalenderblatt, blaettergalerie, das gemeinsame
 `msc-diary-ansichten` (Galerie/Zweispaltig/Liste) und `msc-diary-jahr`
@@ -157,9 +170,12 @@ Alle Klassen beginnen mit `msc-`, BEM mit `__` (Element) und `--` (Modifikator):
   mehrspaltig seit 2.7.0: Attribut `columns` (1–6, Standard 4) → ul erhält
   `style="--cols:N"` und ab 2 Spalten die Modifikator-Klasse `__list--multi`
   (Raster; <960px zwei Spalten, <600px eine; Trennlinien nur bei 1 Spalte)
-- Jahres-Kalender („Kalender“, inc/block-jahr.php): Wurzel `msc-jahr`
+- Jahres-Kalender („Jahr“, inc/block-jahr.php): Wurzel `msc-jahr`
   (trägt `data-year="2026"`), Kopf `__head` mit `__labelwrap`
-  (Positionierung, enthält `__label` (h2) mit dem JS-only-Auslöser
+  (Positionierung, enthält `__label` (h2) mit den Schritt-Knöpfen
+  `__stepbtn` (`data-nav` prev/next, echte Links wie die Nav-Knöpfe,
+  `aria-disabled`-Platzhalter bei Zukunftssperre/Vorschau) um den
+  JS-only-Auslöser
   `__yearbtn` (`data-yearbtn`/`aria-expanded`/`aria-controls`) und dem
   Jahres-Text `__year` sowie das Popover `__picker` (`hidden`,
   `__pickertitle`, `__pickergrid` mit `__pickeryearbtn`-Links
@@ -208,7 +224,8 @@ Alle Klassen beginnen mit `msc-`, BEM mit `__` (Element) und `--` (Modifikator):
   (echte Links via `?ansicht=kalender|galerie|zwei|liste|jahr`)
 - Templates: `msc-main` (breit, 1200), `msc-narrow` (680), `msc-grid`/`msc-card__*`,
   `msc-sep`, `msc-postnav`, `msc-comments__*`, `msc-comment__*`, Pagination unter
-  `.msc-main .pagination`
+  `.msc-main .pagination`; „Heutiger Rückblick“ (header.php): `msc-rueckblick`,
+  `__label`, `__link` (Server-Ausgabe, kein JS)
 
 Ansichts-Wurzel trägt weiterhin `data-block="<slug>"` (kalenderblatt |
 blaettergalerie | eintraege-galerie — Name aus Vertragsgründen unverändert! |

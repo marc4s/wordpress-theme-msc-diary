@@ -171,3 +171,62 @@ function msc_diary_page_menu_fallback( array $args = array() ): void {
 	);
 	echo '</ul>';
 }
+
+/**
+ * Täglicher „Heutiger Rückblick“: ein Beitrag als Vorschlag, klein unter
+ * der Kopfzeile (header.php). Der Beitrag wechselt täglich und ist an
+ * einem Tag für alle Besucher gleich — gewählt wird per Zufall über die
+ * vorhandenen Beiträge:
+ *
+ * Die Beitrags-IDs werden (stabil nach ID aufsteigend) geladen und mit
+ * einer tageweise gesäten Mischung (Fisher-Yates über einen kleinen
+ * deterministischen Mischgenerator, Saat = heutiges Datum) neu geordnet;
+ * der erste Treffer ist der Rückblick. Über die Tage läuft die Auswahl
+ * damit zufällig durch die vorhandenen Beiträge, ohne Zufallsspielstand.
+ *
+ * Reine Server-Ausgabe — funktioniert ohne JavaScript und zeigt ohne
+ * Beiträge nichts an.
+ *
+ * @return string HTML oder ''.
+ */
+function msc_diary_rueckblick(): string {
+	$query = new WP_Query(
+		array(
+			'post_type'           => msc_diary_query_post_types(),
+			'post_status'         => msc_diary_query_post_statuses(),
+			'posts_per_page'      => 1000,
+			'fields'              => 'ids',
+			'no_found_rows'       => true,
+			'ignore_sticky_posts' => true,
+			'orderby'             => 'ID',
+			'order'               => 'ASC',
+		)
+	);
+
+	$ids = array_values( array_filter( array_map( 'intval', (array) $query->posts ) ) );
+	if ( ! $ids ) {
+		return '';
+	}
+
+	/* Saat = heutiges Datum in der Site-Zeitzone (gleicher Tag = gleiche Mischung). */
+	$seed  = (int) ( new DateTimeImmutable( 'today', wp_timezone() ) )->format( 'Ymd' ) % 2147483647;
+	$state = $seed > 0 ? $seed : 1;
+
+	$count = count( $ids );
+	for ( $i = $count - 1; $i > 0; $i-- ) {
+		$state       = ( $state * 48271 ) % 2147483647; /* Lehmer-Mischgenerator. */
+		$j           = $state % ( $i + 1 );
+		list( $ids[ $i ], $ids[ $j ] ) = array( $ids[ $j ], $ids[ $i ] );
+	}
+
+	$post = get_post( (int) $ids[0] );
+	if ( ! $post ) {
+		return '';
+	}
+
+	return '<p class="msc-rueckblick">'
+		. '<span class="msc-rueckblick__label">' . esc_html__( 'Heutiger Rückblick:', 'msc-diary' ) . '</span> '
+		. '<a class="msc-rueckblick__link" href="' . esc_url( get_permalink( $post ) ) . '">'
+		. esc_html( get_the_title( $post ) )
+		. '</a></p>';
+}

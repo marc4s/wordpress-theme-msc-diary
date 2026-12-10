@@ -326,23 +326,43 @@ function msc_diary_render_jahr( $attrs, array $context = array() ): string {
 	$root[] = '<header class="msc-jahr__head">';
 	$root[] = '<div class="msc-jahr__labelwrap">';
 
+	/* Schritt-Knöpfe direkt neben der Jahreszahl (gleiche Ziele wie die
+	 * Vor-/Zurück-Knöpfe in der Kopfzeile, nur kompakter). */
+	$step_prev = '<span class="msc-jahr__stepbtn" aria-disabled="true">‹</span>';
+	$step_next = '<span class="msc-jahr__stepbtn" aria-disabled="true">›</span>';
+	if ( ! $preview ) {
+		$step_prev = sprintf(
+			'<a class="msc-jahr__stepbtn" href="%1$s" data-nav="prev" aria-label="%2$s" title="%2$s">‹</a>',
+			$href( $prev ),
+			esc_attr__( 'Vorheriges Jahr', 'msc-diary' )
+		);
+		if ( $next_allowed ) {
+			$step_next = sprintf(
+				'<a class="msc-jahr__stepbtn" href="%1$s" data-nav="next" aria-label="%2$s" title="%2$s">›</a>',
+				$href( $next ),
+				esc_attr__( 'Nächstes Jahr', 'msc-diary' )
+			);
+		}
+	}
+
 	$picker_id = $uid . '-jahrewahl';
 	if ( $preview ) {
-		$root[] = '<h2 class="msc-jahr__label"><span class="msc-jahr__yearbtn" aria-disabled="true">'
-			. '<span class="msc-jahr__year">' . esc_html( $year ) . '</span></span></h2>';
+		$root[] = '<h2 class="msc-jahr__label">' . $step_prev
+			. '<span class="msc-jahr__yearbtn" aria-disabled="true">'
+			. '<span class="msc-jahr__year">' . esc_html( $year ) . '</span></span>' . $step_next . '</h2>';
 	} else {
-		$root[] = sprintf(
-			'<h2 class="msc-jahr__label"><button type="button" class="msc-jahr__yearbtn" data-yearbtn'
+		$root[] = '<h2 class="msc-jahr__label">' . $step_prev . sprintf(
+			'<button type="button" class="msc-jahr__yearbtn" data-yearbtn'
 			. ' aria-expanded="false" aria-controls="%1$s" title="%2$s">'
 			. '<span class="msc-jahr__year">%3$s</span>'
 			. '<svg viewBox="0 0 10 6" width="10" height="6" aria-hidden="true" focusable="false">'
 			. '<path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-			. '<span class="screen-reader-text">%4$s</span></button></h2>',
+			. '<span class="screen-reader-text">%4$s</span></button>',
 			esc_attr( $picker_id ),
 			esc_attr__( 'Jahr wählen', 'msc-diary' ),
 			esc_html( $year ),
 			esc_html__( 'Jahr wählen', 'msc-diary' )
-		);
+		) . $step_next . '</h2>';
 	}
 
 	/* Jahres-Auswahl (JS-only): Jahre mit Einträgen plus aktuelles Jahr. */

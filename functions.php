@@ -103,6 +103,8 @@ function msc_diary_frontend_assets(): void {
 	wp_enqueue_style( 'msc-diary-site', get_theme_file_uri( 'assets/css/site.css' ), array( 'msc-diary-style' ), $ver );
 	wp_enqueue_style( 'msc-diary-base', get_theme_file_uri( 'assets/css/base.css' ), array( 'msc-diary-site' ), $ver );
 	wp_enqueue_style( 'msc-diary-variations', get_theme_file_uri( 'assets/css/variations.css' ), array( 'msc-diary-base' ), $ver );
+	/* Farbvariationen (Customizer „Tagebuch-Farben“) — Preset-Overrides auf body.msc-scheme-*. */
+	wp_enqueue_style( 'msc-diary-schemes', get_theme_file_uri( 'assets/css/schemes.css' ), array( 'msc-diary-variations' ), $ver );
 	wp_enqueue_style( 'msc-diary-kalenderblatt', get_theme_file_uri( 'assets/css/kalenderblatt.css' ), array( 'msc-diary-variations' ), $ver );
 	wp_enqueue_style( 'msc-diary-blaettergalerie', get_theme_file_uri( 'assets/css/blaettergalerie.css' ), array( 'msc-diary-variations' ), $ver );
 	wp_enqueue_style( 'msc-diary-eintraege-galerie', get_theme_file_uri( 'assets/css/eintraege-galerie.css' ), array( 'msc-diary-variations' ), $ver );

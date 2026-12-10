@@ -640,7 +640,8 @@ html.no-js .msc-more {
 }
 
 .msc-lightbox::backdrop {
-	background: color-mix(in srgb, var(--msc-text) 82%, transparent);
+	/* Farbvariation „Nacht“ verdunkelt den Vorhang (sonst Folger aus --msc-text). */
+	background: var(--msc-backdrop, color-mix(in srgb, var(--msc-text) 82%, transparent));
 }
 
 @media (prefers-reduced-motion: reduce) {

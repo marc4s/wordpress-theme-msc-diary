@@ -1,0 +1,91 @@
+/**
+ * MSC Diary – Farbvariationen (Customizer: „Tagebuch-Farben“).
+ *
+ * WP druckt die theme.json-Presets an :root. Jede Variante definiert sie
+ * hier auf body.msc-scheme-* neu: var() löst am jeweiligen Element auf,
+ * deshalb folgen alle Verbraucher automatisch — die body-Flächen aus
+ * theme.json, die Preset-Verweise in site.css/base.css, die --msc-*
+ * Tokens der Ansichts-Wurzeln und die Stil-Varianten (is-style-*) samt
+ * ihrem Papier (Presets papier/ink/ink-line). „Standard“ setzt keine
+ * Klasse, die theme.json-Werte gelten unverändert.
+ *
+ * Slugs stehen in inc/customizer.php (msc_diary_color_schemes) — beide
+ * Stellen zusammen halten (PHP ↔ CSS Vertrag).
+ *
+ * Geladen pauschal in der Enqueue-Kette (functions.php, Handle
+ * msc-diary-schemes), nach variations.css.
+ *
+ * @package MSC_Diary
+ */
+
+/*
+ * Salbei: grünstichiges Papier, olivgrüner Akzent, Kupfer als Warmton
+ * in der zweiten Farbe (Link-Schweben, Hinweise).
+ */
+body.msc-scheme-salbei {
+	--wp--preset--color--base: #eef0e3;
+	--wp--preset--color--base-2: #f8f9f0;
+	--wp--preset--color--contrast: #262e20;
+	--wp--preset--color--contrast-2: #5a644d;
+	--wp--preset--color--accent: #5f7030;
+	--wp--preset--color--accent-2: #a3552b;
+	--wp--preset--color--line: #d9ddc4;
+	--wp--preset--color--papier: #e7ecd3;
+	--wp--preset--color--ink: #232b19;
+	--wp--preset--color--ink-line: #48533a;
+}
+
+/*
+ * Ozean: kühles Blaugrau, Petrol-Akzent, Kupfer als Gegenpol.
+ */
+body.msc-scheme-ozean {
+	--wp--preset--color--base: #e9eef1;
+	--wp--preset--color--base-2: #f6f9fa;
+	--wp--preset--color--contrast: #1b2a32;
+	--wp--preset--color--contrast-2: #4f626c;
+	--wp--preset--color--accent: #1f6a63;
+	--wp--preset--color--accent-2: #a3552b;
+	--wp--preset--color--line: #d1dde1;
+	--wp--preset--color--papier: #e2edee;
+	--wp--preset--color--ink: #17262c;
+	--wp--preset--color--ink-line: #3d535b;
+}
+
+/*
+ * Beere: warmes Rosé, Beerenrot als Akzent, Salbeigrün als Gegenpol.
+ */
+body.msc-scheme-beere {
+	--wp--preset--color--base: #f2eae8;
+	--wp--preset--color--base-2: #fbf5f3;
+	--wp--preset--color--contrast: #2c2024;
+	--wp--preset--color--contrast-2: #6f5a61;
+	--wp--preset--color--accent: #963a53;
+	--wp--preset--color--accent-2: #476b5c;
+	--wp--preset--color--line: #e5d3ce;
+	--wp--preset--color--papier: #f0e0da;
+	--wp--preset--color--ink: #281d22;
+	--wp--preset--color--ink-line: #57424b;
+}
+
+/*
+ * Nacht: dunkle Tinte als Fläche, helle Schrift — dieselbe Drehung wie
+ * die Stil-Variante is-style-dunkel, aber für die ganze Seite. base-2
+ * bleibt Text-auf-Akzent und leicht erhöhte Fläche, der Akzent wird zur
+ * hellen Kupfertönung. Schatten dunkler, Leuchtkasten-Vorhang bleibt
+ * dunkel (siehe --msc-backdrop, Default in base.css).
+ */
+body.msc-scheme-nacht {
+	--wp--preset--color--base: #1f1c17;
+	--wp--preset--color--base-2: #2b261f;
+	--wp--preset--color--contrast: #f1ede3;
+	--wp--preset--color--contrast-2: #a89e8d;
+	--wp--preset--color--accent: #d08457;
+	--wp--preset--color--accent-2: #8ab4b9;
+	--wp--preset--color--line: #403a30;
+	--wp--preset--color--papier: #2a251e;
+	--wp--preset--color--ink: #f1ede3;
+	--wp--preset--color--ink-line: #524a3b;
+	--wp--preset--shadow--soft: 0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 30px rgba(0, 0, 0, 0.3);
+	--wp--preset--shadow--lifted: 0 2px 4px rgba(0, 0, 0, 0.4), 0 18px 50px rgba(0, 0, 0, 0.45);
+	--msc-backdrop: color-mix(in srgb, black 80%, transparent);
+}

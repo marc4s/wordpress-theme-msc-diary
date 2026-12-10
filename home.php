@@ -56,7 +56,7 @@ get_header();
 		<a class="msc-viewswitch__btn<?php echo 'jahr' === $ansicht ? ' is-active' : ''; ?>"
 			href="<?php echo esc_url( add_query_arg( 'ansicht', 'jahr' ) ); ?>"
 			aria-pressed="<?php echo 'jahr' === $ansicht ? 'true' : 'false'; ?>">
-			<?php echo esc_html__( 'Kalender', 'msc-diary' ); ?>
+			<?php echo esc_html__( 'Jahr', 'msc-diary' ); ?>
 		</a>
 	</nav>
 	<?php
