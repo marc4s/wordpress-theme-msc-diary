@@ -15,6 +15,10 @@
  * („Tagebuch-Farben“) – wählt eine der Palette in msc_diary_color_schemes();
  * „standard“ lässt das theme.json-Design unverändert, alle anderen setzen
  * die Klasse msc-scheme-<slug> auf <body> (Stile in assets/css/schemes.css).
+ * Und der Abschnitt „Heutiger Rückblick“ – schränkt die tägliche
+ * Zufallszeile der Kopfzeile nach Begriffen ein (Positiv-/Negativliste,
+ * kommagetrennt; geprüft wird gegen Titel und Artikeltext, gelesen von
+ * msc_diary_rueckblick_filter()).
  *
  * Alles läuft über WordPress-Kern (get_theme_mod, keine eigenen Tabellen).
  *
@@ -171,6 +175,52 @@ function msc_diary_customize_register( WP_Customize_Manager $wp_customize ): voi
 			'section' => 'msc_diary_farben',
 			'type'    => 'select',
 			'choices' => msc_diary_color_schemes(),
+		)
+	);
+
+	/* „Heutiger Rückblick“ (site-weit: Zufallszeile der Kopfzeile). */
+	$wp_customize->add_section(
+		'msc_diary_rueckblick',
+		array(
+			'title'       => __( 'Heutiger Rückblick', 'msc-diary' ),
+			'description' => __( 'Die tägliche Zufallszeile unter der Kopfzeile nach Begriffen einschränken — kommagetrennt, geprüft wird gegen Titel und Artikeltext der Beiträge (Groß-/Kleinschreibung egal), leer = alle Beiträge. Innerhalb einer Liste genügt ein Begriff; beide Felder lassen sich kombinieren. Die Tages-Auswahl wandert dann nur durch die passenden Beiträge.', 'msc-diary' ),
+			'priority'    => 37,
+		)
+	);
+
+	/* Whitelist: Begriff muss im Titel/Artikeltext vorkommen. */
+	$wp_customize->add_setting(
+		'msc_diary_rueckblick_begriffe',
+		array(
+			'default'           => '',
+			'sanitize_callback' => 'sanitize_text_field',
+		)
+	);
+	$wp_customize->add_control(
+		'msc_diary_rueckblick_begriffe',
+		array(
+			'label'       => __( 'Nur Beiträge mit diesen Begriffen', 'msc-diary' ),
+			'description' => __( 'Kommagetrennt, z. B. Zugfahrt, Weihnachten — gewählt wird nur, wenn mindestens ein Begriff im Titel oder Artikeltext vorkommt. Leer = alle.', 'msc-diary' ),
+			'section'     => 'msc_diary_rueckblick',
+			'type'        => 'text',
+		)
+	);
+
+	/* Blacklist: Begriff darf im Titel/Artikeltext nicht vorkommen. */
+	$wp_customize->add_setting(
+		'msc_diary_rueckblick_begriffe_ausschluss',
+		array(
+			'default'           => '',
+			'sanitize_callback' => 'sanitize_text_field',
+		)
+	);
+	$wp_customize->add_control(
+		'msc_diary_rueckblick_begriffe_ausschluss',
+		array(
+			'label'       => __( 'Beiträge mit diesen Begriffen ausschließen', 'msc-diary' ),
+			'description' => __( 'Kommagetrennt; kommt einer dieser Begriffe im Titel oder Artikeltext vor, wird der Beitrag nie gewählt.', 'msc-diary' ),
+			'section'     => 'msc_diary_rueckblick',
+			'type'        => 'text',
 		)
 	);
 }

@@ -173,6 +173,64 @@ function msc_diary_page_menu_fallback( array $args = array() ): void {
 }
 
 /**
+ * Prüft, ob einer der Begriffe im Text vorkommt (Teilstring,
+ * Groß-/Kleinschreibung egal; ohne mbstring ASCII-Fallback).
+ *
+ * @param string[] $begriffe Suchbegriffe.
+ * @param string   $text     Durchsuchter Text (Titel + Artikeltext).
+ * @return bool true, wenn mindestens ein Begriff vorkommt.
+ */
+function msc_diary_rueckblick_trifft( array $begriffe, string $text ): bool {
+	foreach ( $begriffe as $begriff ) {
+		if ( '' === $begriff ) {
+			continue;
+		}
+		$pos = function_exists( 'mb_stripos' )
+			? mb_stripos( $text, $begriff )
+			: stripos( $text, $begriff );
+		if ( false !== $pos ) {
+			return true;
+		}
+	}
+	return false;
+}
+
+/**
+ * Kommagetrennte Suchbegriffe aus einem String holen (trimmen, Leereinträge
+ * und Duplikate weg — Begriffe bleiben so stehen, wie sie eingetragen sind,
+ * auch mit Leerzeichen und Umlauten).
+ *
+ * @param mixed $raw Rohwert, z. B. Customizer-Eintrag "Zugfahrt, Weihnachten".
+ * @return string[] Bereinigte Begriffe (ohne Duplikate, leer möglich).
+ */
+function msc_diary_rueckblick_begriffe( $raw ): array {
+	$begriffe = array();
+	foreach ( explode( ',', (string) $raw ) as $teil ) {
+		$teil = trim( (string) $teil );
+		if ( '' !== $teil && ! in_array( $teil, $begriffe, true ) ) {
+			$begriffe[] = $teil;
+		}
+	}
+	return $begriffe;
+}
+
+/**
+ * Begriffs-Filter für den Rückblick aus den Customizer-Einstellungen
+ * (Abschnitt „Heutiger Rückblick“): Whitelist 'msc_diary_rueckblick_begriffe'
+ * („Nur Beiträge mit diesen Begriffen“) und Blacklist
+ * 'msc_diary_rueckblick_begriffe_ausschluss' („Beiträge mit diesen Begriffen
+ * ausschließen“), jeweils kommagetrennt.
+ *
+ * @return array{include: string[], exclude: string[]}
+ */
+function msc_diary_rueckblick_filter(): array {
+	return array(
+		'include' => msc_diary_rueckblick_begriffe( get_theme_mod( 'msc_diary_rueckblick_begriffe', '' ) ),
+		'exclude' => msc_diary_rueckblick_begriffe( get_theme_mod( 'msc_diary_rueckblick_begriffe_ausschluss', '' ) ),
+	);
+}
+
+/**
  * Täglicher „Heutiger Rückblick“: ein Beitrag als Vorschlag, klein unter
  * der Kopfzeile (header.php). Der Beitrag wechselt täglich und ist an
  * einem Tag für alle Besucher gleich — gewählt wird per Zufall über die
@@ -187,27 +245,65 @@ function msc_diary_page_menu_fallback( array $args = array() ): void {
  * Reine Server-Ausgabe — funktioniert ohne JavaScript und zeigt ohne
  * Beiträge nichts an.
  *
- * @param bool $logo_einzug true: Zeile an den linken Rand des Titel-Texts
- *                          rücken (header.php setzt das bei liegendem
- *                          Custom-Logo — Titel, Menü und Rückblick stehen
- *                          dann auf einer Flucht; Klasse msc-rueckblick--logo).
+ * @param bool  $logo_einzug true: Zeile an den linken Rand des Titel-Texts
+ *                           rücken (header.php setzt das bei liegendem
+ *                           Custom-Logo — Titel, Menü und Rückblick stehen
+ *                           dann auf einer Flucht; Klasse msc-rueckblick--logo).
+ * @param array $filter {
+ *     Begriffs-Filter als bereinigte Suchbegriffe (msc_diary_rueckblick_filter());
+ *     greifen vor dem Mischen und werden gegen Titel und Artikeltext geprüft
+ *     (Teilstring, Groß-/Kleinschreibung egal — "urlaub" findet auch
+ *     "Urlaubsfotos").
+ *
+ *     @type string[] $include Nur Beiträge wählen, in deren Titel oder
+ *                            Artikeltext mindestens einer dieser Begriffe
+ *                            vorkommt (leer = alle).
+ *     @type string[] $exclude Beiträge, in deren Titel oder Artikeltext
+ *                            einer dieser Begriffe vorkommt, nie wählen
+ *                            (Blacklist).
+ * }
  * @return string HTML oder ''.
  */
-function msc_diary_rueckblick( bool $logo_einzug = false ): string {
-	$query = new WP_Query(
-		array(
-			'post_type'           => msc_diary_query_post_types(),
-			'post_status'         => msc_diary_query_post_statuses(),
-			'posts_per_page'      => 1000,
-			'fields'              => 'ids',
-			'no_found_rows'       => true,
-			'ignore_sticky_posts' => true,
-			'orderby'             => 'ID',
-			'order'               => 'ASC',
-		)
-	);
+function msc_diary_rueckblick( bool $logo_einzug = false, array $filter = array() ): string {
+	$include   = array_values( array_filter( array_map( 'strval', (array) ( $filter['include'] ?? array() ) ) ) );
+	$exclude   = array_values( array_filter( array_map( 'strval', (array) ( $filter['exclude'] ?? array() ) ) ) );
+	$gefiltert = (bool) ( $include || $exclude );
 
-	$ids = array_values( array_filter( array_map( 'intval', (array) $query->posts ) ) );
+	$query_args = array(
+		'post_type'           => msc_diary_query_post_types(),
+		'post_status'         => msc_diary_query_post_statuses(),
+		'posts_per_page'      => 1000,
+		'no_found_rows'       => true,
+		'ignore_sticky_posts' => true,
+		'orderby'             => 'ID',
+		'order'               => 'ASC',
+	);
+	if ( ! $gefiltert ) {
+		$query_args['fields'] = 'ids';
+	}
+
+	$query = new WP_Query( $query_args );
+
+	/* Whitelist muss im Titel/Artikeltext treffen, Blacklist darf dort nicht
+	   treffen — in PHP statt per LIKE-SQL, damit Begriffe mit Leerzeichen
+	   und Umlauten exakt so suchen, wie sie eingetragen sind (WP 's' würde
+	   die Begriffe in Wörter zerlegen und ODER-verknüpfen). Ohne Filter
+	   genügen die IDs. */
+	$ids = array();
+	foreach ( $query->posts as $beitrag ) {
+		if ( $gefiltert ) {
+			$text = $beitrag->post_title . "\n" . $beitrag->post_content;
+			if ( $include && ! msc_diary_rueckblick_trifft( $include, $text ) ) {
+				continue;
+			}
+			if ( $exclude && msc_diary_rueckblick_trifft( $exclude, $text ) ) {
+				continue;
+			}
+			$ids[] = (int) $beitrag->ID;
+		} else {
+			$ids[] = (int) $beitrag;
+		}
+	}
 	if ( ! $ids ) {
 		return '';
 	}

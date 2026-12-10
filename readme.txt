@@ -47,7 +47,9 @@ Archive, Suche, Einzelansicht, Seiten und Kommentare sind fertig gestaltet.
 Unter dem Menü steht zusätzlich der „Heutige Rückblick“: ein kleiner,
 täglicher Verweis auf einen zufällig gewählten früheren Beitrag (an einem
 Tag für alle Besucher gleich, über die Tage wandert die Auswahl durch die
-vorhandenen Beiträge; ohne Beiträge bleibt die Zeile weg).
+vorhandenen Beiträge; ohne Beiträge bleibt die Zeile weg) – im Customizer
+nach Begriffen einschränkbar (Positiv-/Negativliste, geprüft gegen Titel
+und Artikeltext).
 Alles läuft über WordPress-Kern-Funktionen (Beiträge, Beitragsbilder,
 Kategorien/Schlagwörter, REST-API). Keine eigenen Datenbanktabellen, keine
 externen Bibliotheken, kein Build-Schritt.
@@ -81,6 +83,13 @@ externen Bibliotheken, kein Build-Schritt.
    mitgelieferte Design; Salbei, Ozean, Beere und Nacht tauschen nur die
    Farbtöne, kein Layout. Stil-Varianten und Design-Attribute der
    Shortcodes bleiben daneben wirksam.
+7. Optional: den „Heutigen Rückblick“ nach Begriffen einschränken:
+   *Design → Customizer → „Heutiger Rückblick“* – „Nur Beiträge mit diesen
+   Begriffen“ (kommagetrennt, z. B. Zugfahrt, Weihnachten; gewählt wird
+   nur, wenn mindestens ein Begriff im Titel oder Artikeltext vorkommt)
+   und „Beiträge mit diesen Begriffen ausschließen“ (kommt einer davon im
+   Titel oder Artikeltext vor, wird der Beitrag nie gewählt). Beide Felder
+   leer lassen = alle Beiträge; kombinierbar.
 
 == Shortcodes ==
 
@@ -366,7 +375,12 @@ Attribut ohne Wert = ja; „nein“, „aus“, „no“, „off“, „false“
   die vorhandenen Beiträge; ohne Beiträge bleibt die Zeile weg (nur
   WordPress-Kern, funktioniert ohne JavaScript). Mit gesetztem Custom-Logo
   rückt die Zeile an den linken Rand des Titel-Texts und steht damit auf
-  einer Flucht mit Titel und Menü.
+  einer Flucht mit Titel und Menü. Im Customizer (neuer Abschnitt „Heutiger
+  Rückblick“) nach Begriffen einschränkbar: „Nur Beiträge mit diesen
+  Begriffen“ (Positivliste) und „Beiträge mit diesen Begriffen
+  ausschließen“ (Negativliste), jeweils kommagetrennt — geprüft wird
+  gegen Titel und Artikeltext (Teilstring, Groß-/Kleinschreibung egal),
+  beide kombinierbar; der Filter greift vor dem täglichen Mischen.
 * **Farbvariationen im Customizer** (neuer Abschnitt „Tagebuch-Farben“,
   site-weit): das Papier-&-Kupfer-Design bleibt Vorgabe; wählbar sind
   Salbei, Ozean, Beere und Nacht — reine Farbwechsel für alle Ansichten

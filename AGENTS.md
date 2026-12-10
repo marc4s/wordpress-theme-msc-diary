@@ -79,10 +79,20 @@ inc/customizer.php         Customizer-Abschnitt „Tagebuch-Startseite“: Stand
                            Daneben „Tagebuch-Farben“ (site-weit — 2.9.0):
                            msc_diary_color_schemes() (Slugs ↔ Blöcke in schemes.css!),
                            Setting msc_diary_color_scheme (Vorgabe „standard“ = keine
-                           body-Klasse), body_class-Filter setzt msc-scheme-<slug>
+                           body-Klasse), body_class-Filter setzt msc-scheme-<slug>.
+                           Daneben „Heutiger Rückblick“ (site-weit — 2.9.0):
+                           msc_diary_rueckblick_begriffe (Whitelist) +
+                           msc_diary_rueckblick_begriffe_ausschluss (Blacklist),
+                           kommagetrennte Suchbegriffe (sanitize_text_field;
+                           Begriffs-Parsing im Render, siehe template-tags.php)
 inc/template-tags.php      Loop-Karte, Begriffe-Zeile, Beitragsnavigation, Kommentar-
                            Callback, Suchformular, Seiten-Menü-Fallback,
-                           „Heutiger Rückblick“ (msc_diary_rueckblick)
+                           „Heutiger Rückblick“ (msc_diary_rueckblick($logo_einzug,
+                           $filter = ['include' => Begriffe, 'exclude' => Begriffe] —
+                           Match gegen Titel + Artikeltext vor dem Mischen) +
+                           msc_diary_rueckblick_trifft($begriffe, $text) +
+                           msc_diary_rueckblick_begriffe($raw) +
+                           msc_diary_rueckblick_filter() [liest die Customizer-Settings])
 assets/css/site.css        NEU: Layout der PHP-Templates (Header, Nav, Footer, Grid,
                            Kacheln, Single, Pagination, Kommentare)
 assets/css/base.css        geteilte Styles (Handle msc-diary-base): Entry-Card, Leer-Meldung,
@@ -354,7 +364,7 @@ if os.path.exists(out): os.remove(out)
 with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
     n = 0
     for dirpath, dirnames, filenames in os.walk(root):
-        dirnames[:] = [d for d in dirnames if d != "dist"]
+        dirnames[:] = [d for d in dirnames if d not in ("dist", ".git")]
         for name in sorted(filenames):
             if name == "AGENTS.md":
                 continue

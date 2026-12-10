@@ -55,6 +55,7 @@
 <?php
 /* „Heutiger Rückblick“ – täglicher Zufallsbeitrag, dezent unter dem Menü
  * (msc_diary_rueckblick(), komplett escaped; ohne Beiträge leer). Mit
- * Custom-Logo rückt die Zeile an den Titel-Text (Flucht mit Titel/Menü). */
-echo msc_diary_rueckblick( has_custom_logo() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+ * Custom-Logo rückt die Zeile an den Titel-Text (Flucht mit Titel/Menü);
+ * Kategorie-Filter kommen aus dem Customizer („Heutiger Rückblick“). */
+echo msc_diary_rueckblick( has_custom_logo(), msc_diary_rueckblick_filter() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 ?>
