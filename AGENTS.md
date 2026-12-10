@@ -16,10 +16,14 @@ Beiträge/Seiten eingebunden werden:
 | `[msc_eintraege_galerie]` | Galerie: konfigurierbares Raster (Spalten, Bildgröße, Zeitraum, Lightbox, „Mehr laden"); optional Zeitraum-Steuerelement + Lade-Auswahl 25/50/100/alle (periodNav) |
 | `[msc_zweispaltig]` | Zweispaltige Ansicht: zwei Spalten großer Entry-Cards als Blog-Magazin-Grid; standardmäßig mit periodNav |
 | `[msc_liste]` | Listenansicht: kompakte Zeilen (kleines quadratisches Thumbnail, Titel, Meta-Punktlinie, Auszug); standardmäßig mit periodNav |
+| `[msc_jahr]` | Jahres-Kalender („Kalender"): zwölf Monatsblätter, besetzte Tage dunkel + Thumbnail; Monat → Kalenderblatt, Tag → Beitrag bzw. Kalenderblatt-Woche (?kalendertag=) |
 
 Die drei Raster-Ansichten (Galerie, Zweispaltig, Liste) teilen sich das
 Zeitraum-Steuerelement (`inc/period-nav.php`, Klassen `msc-pnav__*`) und das
 gemeinsame Script `assets/js/ansichten.js` (Handle `msc-diary-ansichten`).
+Die Jahres-Ansicht (Kalender) steht separat daneben (`inc/block-jahr.php`,
+`assets/js/jahr.js`) und nutzt die Zeitraum-Mathematik um Jahr-Erweiterungen
+in `inc/periods.php`.
 
 Harte Randbedingungen (nicht verhandeln, nur erweitern):
 
@@ -39,15 +43,16 @@ theme.json                 Design-Tokens (Farben base/base-2/contrast/contrast-2
 functions.php              Theme-Setup, Asset-Handles, Enqueue-Kette, no-js-Swap
 header.php / footer.php    Kopfzeile (Custom-Logo, Nav) / Fußzeile
 index.php / home.php       Fallback-Loop / Blog-Index (Umschalter Kalenderblatt /
-                           Galerie / Zweispaltig / Liste via ?ansicht=; Vorgabe-Ansicht,
-                           Eintragszahl und Inhaltsbreite aus dem Customizer, Deep-Links
-                           gehen vor)
+                           Galerie / Zweispaltig / Liste / Kalender via ?ansicht=;
+                           Vorgabe-Ansicht, Eintragszahl und Inhaltsbreite aus dem
+                           Customizer, Deep-Links gehen vor)
 archive.php / search.php   Kategorie/Schlagwort/Datum-Archive / Suchergebnisse
 single.php / page.php      Einzelbeitrag / statische Seite
 comments.php               Kommentarliste + Formular
 searchform.php             Pill-Suchformular
 404.php                    Fehlerseite
-inc/periods.php            Zeitraum-Mathematik (W/M/Q), alle Funktionen mit Präfix msc_diary_*
+inc/periods.php            Zeitraum-Mathematik (W/M/Q + Jahr für die Kalender-Ansicht),
+                           alle Funktionen mit Präfix msc_diary_*
 inc/render.php             Gemeinsame Entry-Card (`msc-entry__*`), Lightbox, „Mehr laden“,
                            Platzhalter, Query, Design-Inline-Stil, Root-Attribute
 inc/period-nav.php         Zeitraum-Steuerelement der Raster-Ansichten (Galerie/Zweispaltig/
@@ -56,7 +61,7 @@ inc/period-nav.php         Zeitraum-Steuerelement der Raster-Ansichten (Galerie/
                            Lade-Auswahl), `_period_nav_head()` (Markup msc-pnav__*),
                            `_timeframe_days()` (Tage-Filter ohne periodNav)
 inc/block-kalenderblatt.php / block-blaettergalerie.php / block-eintraege-galerie.php /
-                           block-zweispaltig.php / block-liste.php
+                           block-zweispaltig.php / block-liste.php / block-jahr.php
                            Render-Funktionen + Defaults je Ansicht (Dateinamen historisch —
                            enthalten seit 2.0.0 KEINE Block-Registrierung mehr; die drei
                            Raster-Ansichten rufen die period-nav-Helfer)
@@ -64,7 +69,8 @@ inc/shortcodes.php         Shortcode-Tags, Attribut-Normalisierung (Strings→bo
                            wpautop-Frühfilter (the_content, Prio 8)
 inc/rest.php               REST-Routen, Attribut-Schemas, Sanitizing
 inc/customizer.php         Customizer-Abschnitt „Tagebuch-Startseite“: Standard-Ansicht
-                           (msc_diary_home_view), Eintragszahl der Raster-Ansichten
+                           (msc_diary_home_view: kalender|galerie|zwei|liste|jahr),
+                           Eintragszahl der Raster-Ansichten
                            (msc_diary_home_anzahl, 25/50/100/0 — 2.6.0) und Inhaltsbreite
                            (msc_diary_home_width, wide|full — 2.7.0; full = volle
                            Fensterbreite via CSS-Ausbruch in site.css, ab 782px)
@@ -77,13 +83,15 @@ assets/css/base.css        geteilte Styles (Handle msc-diary-base): Entry-Card, 
 assets/css/variations.css  Stil-Varianten (papier/minimal/dunkel/kontrast) via is-style-*
                            (generisch über --msc-* — gilt automatisch für neue Wurzeln)
 assets/css/<view>.css      Ansichts-Styles (kalenderblatt, blaettergalerie, eintraege-galerie,
-                           zweispaltig, liste)
+                           zweispaltig, liste, jahr)
 assets/js/rest.js          window.mscDiaryRequest(route, params) – sendet X-WP-Nonce, wenn gesetzt
-assets/js/kalenderblatt.js | blaettergalerie.js | ansichten.js
+assets/js/kalenderblatt.js | blaettergalerie.js | ansichten.js | jahr.js
                            (ansichten.js = Galerie/Zweispaltig/Liste: „Mehr laden“,
                            periodNav-Klicks → REST-Austausch der Wurzel, pushState/popstate,
                            Datums-Wahl (Kalenderblatt-Popover + Eingabefeld, Enter = Sprung),
                            Tastatur ←/→/T ohne Kalenderblatt, Lightbox)
+                           (jahr.js = Jahres-Kalender: Vor/Heute/Zurück + Jahres-Auswahl →
+                           REST /jahr, Tastatur ←/→/T ohne Kalenderblatt)
 dist/                      Nur Ausgabe (ZIP), nie einchecken/bearbeiten;
                            msc-diary-1.2.0.zip = letzter Stand als Block-Theme (Fallback)
 ```
@@ -92,11 +100,12 @@ dist/                      Nur Ausgabe (ZIP), nie einchecken/bearbeiten;
 
 Styles als feste Kette (jede hängt an der vorherigen):
 `msc-diary-style` (style.css) → `msc-diary-site` → `msc-diary-base` →
-`msc-diary-variations` → die fünf Ansichts-CSS (kalenderblatt, blaettergalerie,
-eintraege-galerie, zweispaltig, liste).
+`msc-diary-variations` → die sechs Ansichts-CSS (kalenderblatt, blaettergalerie,
+eintraege-galerie, zweispaltig, liste, jahr).
 Scripts pauschal im Footer: `msc-diary-rest` (+ `mscDiary.root` via wp_localize_script),
-daran hängend kalenderblatt, blaettergalerie und das gemeinsame
-`msc-diary-ansichten` (Galerie/Zweispaltig/Liste) — ohne passendes Markup im DOM tun sie nichts.
+daran hängend kalenderblatt, blaettergalerie, das gemeinsame
+`msc-diary-ansichten` (Galerie/Zweispaltig/Liste) und `msc-diary-jahr`
+(Jahres-Kalender) — ohne passendes Markup im DOM tun sie nichts.
 
 ## Die Verträge (bei jeder Änderung synchron halten!)
 
@@ -134,7 +143,10 @@ Alle Klassen beginnen mit `msc-`, BEM mit `__` (Element) und `--` (Modifikator):
   `is-before`/`is-after`, `hidden` an der offenen Seite) mit Vorschaubild
   `__pagethumb` sowie `__pageday`/`__pagecount`; `__pagecontent` umschließt
   den Tagesinhalt (Bilder verdeckter Seiten: src/srcset/sizes in
-  `data-msc-src/-srcset/-sizes` verschoben, beim Aufschlagen zurück)
+  `data-msc-src/-srcset/-sizes` verschoben, beim Aufschlagen zurück);
+  Tages-Abschnitte tragen seit 2.9.0 `data-date="YYYY-MM-DD"`, der per
+  `?kalendertag=` adressierte zusätzlich `id="msc-kal-tag"` (Anker der
+  Jahres-Ansicht; JS schlägt den Tag im Buch auf, siehe kalenderblatt.js)
 - Blättergalerie: `msc-bgal`, `__viewport` (`data-viewport`), `__track` (`data-track`), `__sheet` (`data-sheet`, `--i`/`--n`), `__hint` (`data-hint`)
 - Galerie: `msc-egal`, `__grid` (`--cols`), `__item` (li)
 - Zweispaltig: `msc-zwei`, `__grid`, `__item` (li) — Karten sind Entry-Cards
@@ -145,6 +157,26 @@ Alle Klassen beginnen mit `msc-`, BEM mit `__` (Element) und `--` (Modifikator):
   mehrspaltig seit 2.7.0: Attribut `columns` (1–6, Standard 4) → ul erhält
   `style="--cols:N"` und ab 2 Spalten die Modifikator-Klasse `__list--multi`
   (Raster; <960px zwei Spalten, <600px eine; Trennlinien nur bei 1 Spalte)
+- Jahres-Kalender („Kalender“, inc/block-jahr.php): Wurzel `msc-jahr`
+  (trägt `data-year="2026"`), Kopf `__head` mit `__labelwrap`
+  (Positionierung, enthält `__label` (h2) mit dem JS-only-Auslöser
+  `__yearbtn` (`data-yearbtn`/`aria-expanded`/`aria-controls`) und dem
+  Jahres-Text `__year` sowie das Popover `__picker` (`hidden`,
+  `__pickertitle`, `__pickergrid` mit `__pickeryearbtn`-Links
+  (`data-year`, `is-active`)), dazu `__nav`/
+  `__navbtn(--prev/--today/--next)` (`data-nav`, href mit `?jahr=YYYY`,
+  `is-hidden` am Heute-Knopf). Raster `__grid` mit zwölf `__month`-
+  Abschnitten: `__monthhead`/`__monthlink` (Monat → `?ansicht=kalender&kalender=YYYY-MM`),
+  `__days` (7 Spalten; Startversatz über führende leere `__day`-Zellen
+  (`aria-hidden`), der Wert steht zusätzlich als `--msc-jahr-start`-Inline-Stil
+  am `__days`-Container),
+  Wochentage `__wd`, leere Zellen/Tag ohne Eintrag `__day`, besetzter Tag
+  `__daylink` (dunkel, mit `__thumb`/`__img` (Beitragsbild des ersten
+  Eintrags), `__num`, Zähler `__count`; href = Beitrag bzw.
+  `?ansicht=kalender&kalender=YYYY-Wnn&kalendertag=YYYY-MM-DD#msc-kal-tag`).
+  Navigation über URL-Variable `?jahr=<YYYY>`, REST-Route `/jahr`.
+  Statisch alle Links (Monate, Tage, Vor/Heute/Zurück) — nur die
+  Jahres-Auswahl ist JS-only (jahr.js).
 - Zeitraum-Steuerelement der Raster-Ansichten (Galerie/Zweispaltig/Liste,
   inc/period-nav.php): Kopf `msc-pnav__head` mit `__switch`/`__switchbtn`
   (`data-switch` + `data-period`), `__load`/`__loadbtn` (`data-load` =
@@ -173,17 +205,17 @@ Alle Klassen beginnen mit `msc-`, BEM mit `__` (Element) und `--` (Modifikator):
   `data-lightbox="1"` (delegierter Listener in ansichten.js, gilt auch für
   nachgeladene Einträge)
 - Startseiten-Umschalter (home.php): `msc-viewswitch`, `__btn`, `is-active`
-  (echte Links via `?ansicht=kalender|galerie|zwei|liste`)
+  (echte Links via `?ansicht=kalender|galerie|zwei|liste|jahr`)
 - Templates: `msc-main` (breit, 1200), `msc-narrow` (680), `msc-grid`/`msc-card__*`,
   `msc-sep`, `msc-postnav`, `msc-comments__*`, `msc-comment__*`, Pagination unter
   `.msc-main .pagination`
 
 Ansichts-Wurzel trägt weiterhin `data-block="<slug>"` (kalenderblatt |
 blaettergalerie | eintraege-galerie — Name aus Vertragsgründen unverändert! |
-zweispaltig | liste) und `data-attrs="<JSON>"` (HTML-escaped), sodass JS die
+zweispaltig | liste | jahr) und `data-attrs="<JSON>"` (HTML-escaped), sodass JS die
 konfigurierten Attribute nachladen kann. `msc_diary_block_uid()` liefert
 eindeutige IDs (`msc-kal-1`, `msc-bgal-2`, `msc-egal-3`, `msc-zwei-4`,
-`msc-list-5`, …) pro Request. Stil-Varianten (`is-style-papier|minimal|dunkel|
+`msc-list-5`, `msc-jahr-6`, …) pro Request. Stil-Varianten (`is-style-papier|minimal|dunkel|
 kontrast`) kommen über `className`/`class` auf die Wurzel.
 
 ### 3. REST-Vertrag
@@ -196,6 +228,9 @@ Namespace `msc-diary/v1`:
 - `GET /eintraege-galerie` → `{html, offset}`
 - `GET /zweispaltig` → `{html, offset}`
 - `GET /liste` → `{html, offset}`
+- `GET /jahr` → `{html, jahr}` (Jahres-Kalender komplett neu gerendert;
+  Parameter `attrs` + `jahr`, der neue Stand steht im `data-year` der
+  frischen Wurzel)
 
 Die drei Raster-Routen laufen durch denselben Handler `msc_diary_rest_collection()`:
 `offset` für „Mehr laden“ (Liste aus li-Elementen wird vom JS angehängt); mit
@@ -213,8 +248,9 @@ Alle Routen nehmen `attrs` als **JSON-String** und sanitize ihn über
 `<html class="no-js">` wird über den `language_attributes`-Filter gesetzt und von einem
 Inline-Script bei `wp_head` Priorität 0 zu `js` getauscht. Regeln:
 
-- **Kalenderblatt ohne JS**: Navigation über URL-Variable `?kalender=2026-12` (+ `#uid`-Anker); Umschalter/Vor-Zurück sind echte Links. Der **Buchmodus** (Mini-Seiten, Umblättern, `msc-kal--book`) und die **Tastaturnavigation** (←/→ blättern, T = heute — seit 2.3.0) sind JS-only — ohne JS bleibt die Tages-Liste untereinander mit echten Links.
-- **Startseiten-Umschalter**: echte Links mit `?ansicht=kalender|galerie|zwei|liste`, funktioniert ohne JS (seit 2.5.0 vier Ansichten).
+- **Kalenderblatt ohne JS**: Navigation über URL-Variable `?kalender=2026-12` (+ `#uid`-Anker); Umschalter/Vor-Zurück sind echte Links. Der **Buchmodus** (Mini-Seiten, Umblättern, `msc-kal--book`) und die **Tastaturnavigation** (←/→ blättern, T = heute — seit 2.3.0) sind JS-only — ohne JS bleibt die Tages-Liste untereinander mit echten Links. Der **Tag-Deep-Link** `?kalendertag=YYYY-MM-DD` (2.9.0, vom Jahres-Kalender) funktioniert ohne JS über den Anker `#msc-kal-tag` (PHP setzt die ID auf den Tages-Abschnitt); mit JS schlägt kalenderblatt.js den Tag im Buch auf.
+- **Startseiten-Umschalter**: echte Links mit `?ansicht=kalender|galerie|zwei|liste|jahr`, funktioniert ohne JS (seit 2.9.0 fünf Ansichten).
+- **Jahres-Kalender ohne JS** (2.9.0): Monate, besetzte Tage und Vor/Heute/Zurück sind echte Links (`?ansicht=kalender&kalender=…`, Beitrags-Permalinks, `?jahr=YYYY`); nur die Jahres-Auswahl (Popover an der Jahreszahl) ist JS-only — unter `no-js` versteckt, die Jahreszahl selbst bleibt sichtbar.
 - **Blättergalerie ohne JS**: Stapel-Effekt nur unter `html.js`; unter `no-js` einfache Liste.
 - **Zeitraum-Steuerelement der Raster-Ansichten** (periodNav, 2.4.0 Galerie /
   2.5.0 Zweispaltig + Liste, dort Standard „an“): Umschalter, Vor/Heute/

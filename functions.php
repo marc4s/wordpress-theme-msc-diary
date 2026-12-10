@@ -4,9 +4,9 @@
  *
  * Alles läuft über WordPress-Kern: Beiträge, Beitragsbilder, Kategorien,
  * REST-API, Shortcodes und PHP-Templates. Keine eigenen Datenbanktabellen.
- * Die fünf Tagebuch-Ansichten werden über die Shortcodes
+ * Die sechs Tagebuch-Ansichten werden über die Shortcodes
  * [msc_kalenderblatt], [msc_blaettergalerie], [msc_eintraege_galerie],
- * [msc_zweispaltig] und [msc_liste]
+ * [msc_zweispaltig], [msc_liste] und [msc_jahr]
  * in Beiträge/Seiten eingebunden (siehe inc/shortcodes.php).
  *
  * @package MSC_Diary
@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'MSC_DIARY_VERSION', '2.8.0' );
+define( 'MSC_DIARY_VERSION', '2.9.0' );
 define( 'MSC_DIARY_REST_NAMESPACE', 'msc-diary/v1' );
 
 require_once get_theme_file_path( 'inc/periods.php' );

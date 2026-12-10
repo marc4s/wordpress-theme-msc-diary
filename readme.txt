@@ -7,11 +7,11 @@ License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Tags: blog, diary, custom-menu, custom-logo, featured-images, grid-layout, translation-ready
 
-Tagebuch-Theme mit Kalenderblatt, Blättergalerie, Galerie, zweispaltiger Ansicht und Listenansicht – klassisch, ohne Block-Editor-Zwang.
+Tagebuch-Theme mit Kalenderblatt, Blättergalerie, Galerie, zweispaltiger Ansicht, Listenansicht und Jahres-Kalender – klassisch, ohne Block-Editor-Zwang.
 
 == Beschreibung ==
 
-MSC Diary ist ein **klassisches WordPress-Theme** für Bildtagebücher. Die fünf
+MSC Diary ist ein **klassisches WordPress-Theme** für Bildtagebücher. Die sechs
 Ansichten binden Sie als Shortcodes in einen beliebigen Beitrag oder eine
 beliebige Seite ein – mit dem Klassischen Editor, dem Block-Editor oder
 shortcode-fähigen Plugins gleichermaßen:
@@ -33,11 +33,16 @@ shortcode-fähigen Plugins gleichermaßen:
 * **Listenansicht** – Kompakte Zeilen: kleines quadratisches Thumbnail links,
   daneben Titel, Meta-Zeile (Datum, Kommentarzahl) und kurzer Auszug;
   ebenfalls mit Zeitraum-Steuerelement, Leuchtkasten und „Mehr laden“.
+* **Kalender** – Das Jahr auf einen Blick: zwölf Monatsblätter, Tage mit
+  Einträgen dunkel hervorgehoben und mit Beitragsbild. Monate öffnen das
+  Kalenderblatt des Monats, Tage öffnen den Beitrag (oder, bei mehreren
+  Einträgen, die Woche im Kalenderblatt).
 
 Die Startseite (Beitragsindex) bietet einen Umschalter zwischen Kalenderblatt,
-Galerie, zweispaltiger Ansicht und Listenansicht – alle vier Ansichten
-existieren, nur eine ist jeweils sichtbar (?ansicht=kalender|galerie|zwei|liste,
-Vorgabe: Kalenderblatt, funktioniert auch ohne JavaScript);
+Galerie, zweispaltiger Ansicht, Listenansicht und Kalender – alle fünf
+Ansichten existieren, nur eine ist jeweils sichtbar
+(?ansicht=kalender|galerie|zwei|liste|jahr, Vorgabe: Kalenderblatt,
+funktioniert auch ohne JavaScript);
 Archive, Suche, Einzelansicht, Seiten und Kommentare sind fertig gestaltet.
 Alles läuft über WordPress-Kern-Funktionen (Beiträge, Beitragsbilder,
 Kategorien/Schlagwörter, REST-API). Keine eigenen Datenbanktabellen, keine
@@ -60,7 +65,7 @@ externen Bibliotheken, kein Build-Schritt.
    Seitenliste zurück.
 5. Vorgaben der Startseite einstellen: *Design → Customizer →
    „Tagebuch-Startseite“* – Standard-Ansicht (Kalenderblatt, Galerie,
-   Zweispaltig, Liste), Einträge pro Ladevorgang der Raster-Ansichten
+   Zweispaltig, Liste, Kalender), Einträge pro Ladevorgang der Raster-Ansichten
    (25/50/100/alle, Vorgabe 100) und Inhaltsbreite („Breite Fläche“ =
    bisheriger Zustand bis 1200 Pixel, „Ganze Fensterbreite“ = Ansichten
    nutzen das ganze Fenster, ab 782 Pixel Bildschirmbreite). Besucher
@@ -273,7 +278,42 @@ Attribute:
 * loadMore – Schaltfläche „Mehr Einträge laden“ anzeigen (nur mit JavaScript).
   Standard: ja.
 
-=== Gemeinsame Attribute (alle fünf Shortcodes) ===
+=== [msc_jahr] ===
+
+Jahres-Kalender („Kalender“): das ganze Jahr auf einen Blick, als zwölf
+Monatsblätter mit allen Tagen. Tage mit Einträgen sind dunkel hervorgehoben
+und tragen – falls vorhanden – das Beitragsbild des ersten Eintrags dieses
+Tages, mit einer Zahl, wenn es mehrere sind.
+
+* Klick auf einen **Monat** öffnet das Kalenderblatt dieses Monats
+  (?ansicht=kalender&kalender=2026-01).
+* Klick auf einen **Tag mit genau einem Eintrag** öffnet diesen Beitrag.
+* Klick auf einen **Tag mit mehreren Einträgen** öffnet das Kalenderblatt
+  der Woche mit genau diesem Tag aufgeschlagen
+  (?kalendertag=2026-12-09#msc-kal-tag).
+
+Oben steht die Jahreszahl: „Vor/Heute/Zurück“ blättern die Jahre als echte
+Links (?jahr=2025 – auch ohne JavaScript); ein Klick auf die Jahreszahl
+öffnet eine kleine Auswahl der Jahre mit Einträgen (nur mit JavaScript,
+wie die Datums-Wahl im Zeitraum-Steuerelement). Ohne eine Jahresangabe
+erscheint das aktuelle Jahr; hat es keine Einträge, das jüngste Jahr
+mit Einträgen. Mit JavaScript tauscht
+der Wechsel den Block per REST aus, ohne die Seite neu zu laden;
+Tastenkürzel: ←/→ blättert Jahre, T springt zum aktuellen Jahr (solange
+kein Kalenderblatt auf derselben Seite liegt).
+
+Beispiel:
+
+`[msc_jahr showThumbs="ja"]`
+
+Attribute:
+
+* showThumbs – Beitragsbilder auf den besetzten Tagen zeigen. Standard: ja.
+* category – nur Einträge dieser Kategorie (Slug), leer = alle.
+* allowFuture – Jahre ab morgen zulassen (Vorgabe: nein — ohne dieses
+  Attribut gilt die Zukunftssperre wie im Kalenderblatt).
+
+=== Gemeinsame Attribute (alle sechs Shortcodes) ===
 
 * align – Breite: leer (schmal/breit je nach Vorlage), „wide“ (breite Fläche,
   Standard auf der Startseite) oder „full“ (ganze Fensterbreite — ab 782
@@ -291,6 +331,24 @@ Werte für Ja/Nein-Attribute: „ja“, „an“, „yes“, „on“, „true�
 Attribut ohne Wert = ja; „nein“, „aus“, „no“, „off“, „false“, „0“ = nein.
 
 == Changelog ==
+
+= 2.9.0 =
+* **Neue Ansicht „Kalender“ (Jahres-Kalender)**: [msc_jahr] zeigt das Jahr
+  als zwölf Monatsblätter; Tage mit Einträgen sind dunkel hervorgehoben und
+  tragen das Beitragsbild des ersten Eintrags (Attribut showThumbs, plus
+  category/allowFuture und die gemeinsamen Design-Attribute). Kopf mit
+  Jahreszahl und Vor/Heute/Zurück (?jahr=2025, echte Links — auch ohne
+  JavaScript); Klick auf die Jahreszahl öffnet eine Auswahl der Jahre mit
+  Einträgen (JavaScript-only). Monats-Klick öffnet das Kalenderblatt des
+  Monats, Tag-Klick den Beitrag bzw. – bei mehreren Einträgen – das
+  Kalenderblatt der Woche mit dem Tag aufgeschlagen (neue URL-Variable
+  ?kalendertag=YYYY-MM-DD mit Anker msc-kal-tag, auch ohne JavaScript).
+  Tastenkürzel ←/→/T (sofern kein Kalenderblatt auf derselben Seite liegt),
+  Startseiten-Umschalter umfasst jetzt fünf Ansichten
+  (?ansicht=…|jahr), Customizer-Standard-Ansicht entsprechend erweitert.
+  Neu: inc/block-jahr.php, assets/css/jahr.css, assets/js/jahr.js,
+  REST-Route /jahr; Kalenderblatt-Tages-Abschnitte tragen jetzt
+  data-date="YYYY-MM-DD".
 
 = 2.8.0 =
 * **Datums-/Zeitraum-Auswahl** im Zeitraum-Steuerelement (Galerie,

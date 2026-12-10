@@ -7,6 +7,7 @@
  * [msc_eintraege_galerie]– Galerie (konfigurierbares Raster)
  * [msc_zweispaltig]      – zweispaltige Ansicht (zwei Spalten großer Karten)
  * [msc_liste]            – Listenansicht (kompakte Zeilen)
+ * [msc_jahr]             – Jahres-Kalender („Kalender")
  *
  * Die Shortcodes rufen exakt dieselben Render-Funktionen auf wie früher
  * die Blöcke – Markup, Klassen und JS-Verträge bleiben identisch.
@@ -57,7 +58,7 @@ function msc_diary_shortcode_tags(): array {
  * Danach läuft alles über denselben Sanitizer wie die REST-Routen und wird
  * gegen die Block-Defaults gemergt – inklusive className/align.
  *
- * @param string $block Block-Slug (kalenderblatt | blaettergalerie | eintraege-galerie | zweispaltig | liste).
+ * @param string $block Block-Slug (kalenderblatt | blaettergalerie | eintraege-galerie | zweispaltig | liste | jahr).
  * @param array  $raw   Rohe Shortcode-Attribute.
  * @return array<string,mixed>
  */

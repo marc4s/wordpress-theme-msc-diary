@@ -324,6 +324,7 @@ function msc_diary_render_jahr( $attrs, array $context = array() ): string {
 
 	/* Kopf: Jahreszahl (öffnet die Auswahl) + Vor/Heute/Zurück. */
 	$root[] = '<header class="msc-jahr__head">';
+	$root[] = '<div class="msc-jahr__labelwrap">';
 
 	$picker_id = $uid . '-jahrewahl';
 	if ( $preview ) {
@@ -343,6 +344,40 @@ function msc_diary_render_jahr( $attrs, array $context = array() ): string {
 			esc_html__( 'Jahr wählen', 'msc-diary' )
 		);
 	}
+
+	/* Jahres-Auswahl (JS-only): Jahre mit Einträgen plus aktuelles Jahr. */
+	if ( ! $preview ) {
+		$years = msc_diary_years_with_posts();
+		foreach ( array( $current, $year ) as $extra ) {
+			if ( '' !== $extra && ! in_array( $extra, $years, true ) ) {
+				$years[] = $extra;
+			}
+		}
+		sort( $years );
+
+		$root[] = sprintf(
+			'<div id="%1$s" class="msc-jahr__picker" hidden aria-label="%2$s">',
+			esc_attr( $picker_id ),
+			esc_attr__( 'Jahr wählen', 'msc-diary' )
+		);
+		$root[] = '<p class="msc-jahr__pickertitle">' . esc_html__( 'Jahr wählen', 'msc-diary' ) . '</p>';
+		$root[] = '<div class="msc-jahr__pickergrid">';
+		foreach ( $years as $candidate ) {
+			$active = $candidate === $year;
+			$root[] = sprintf(
+				'<a class="msc-jahr__pickeryearbtn%1$s" href="%2$s" data-year="%3$s" aria-pressed="%4$s">%5$s</a>',
+				$active ? ' is-active' : '',
+				$href( $candidate ),
+				esc_attr( $candidate ),
+				$active ? 'true' : 'false',
+				esc_html( $candidate )
+			);
+		}
+		$root[] = '</div>';
+		$root[] = '</div>';
+	}
+
+	$root[] = '</div>'; // msc-jahr__labelwrap
 
 	$nav_prev  = '<span class="msc-jahr__navbtn msc-jahr__navbtn--prev" aria-disabled="true">‹</span>';
 	$nav_today = sprintf(
@@ -379,38 +414,6 @@ function msc_diary_render_jahr( $attrs, array $context = array() ): string {
 	$root[] = '<nav class="msc-jahr__nav" aria-label="' . esc_attr__( 'Jahr blättern', 'msc-diary' ) . '">'
 		. $nav_prev . $nav_today . $nav_next
 		. '</nav>';
-
-	/* Jahres-Auswahl (JS-only): Jahre mit Einträgen plus aktuelles Jahr. */
-	if ( ! $preview ) {
-		$years = msc_diary_years_with_posts();
-		foreach ( array( $current, $year ) as $extra ) {
-			if ( '' !== $extra && ! in_array( $extra, $years, true ) ) {
-				$years[] = $extra;
-			}
-		}
-		sort( $years );
-
-		$root[] = sprintf(
-			'<div id="%1$s" class="msc-jahr__picker" hidden aria-label="%2$s">',
-			esc_attr( $picker_id ),
-			esc_attr__( 'Jahr wählen', 'msc-diary' )
-		);
-		$root[] = '<p class="msc-jahr__pickertitle">' . esc_html__( 'Jahr wählen', 'msc-diary' ) . '</p>';
-		$root[] = '<div class="msc-jahr__pickergrid">';
-		foreach ( $years as $candidate ) {
-			$active = $candidate === $year;
-			$root[] = sprintf(
-				'<a class="msc-jahr__pickeryearbtn%1$s" href="%2$s" data-year="%3$s" aria-pressed="%4$s">%5$s</a>',
-				$active ? ' is-active' : '',
-				$href( $candidate ),
-				esc_attr( $candidate ),
-				$active ? 'true' : 'false',
-				esc_html( $candidate )
-			);
-		}
-		$root[] = '</div>';
-		$root[] = '</div>';
-	}
 
 	$root[] = '</header>'; // msc-jahr__head
 

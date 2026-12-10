@@ -1,16 +1,17 @@
 <?php
 /**
  * Blog-Beitragsindex (Startseite der Tagebuch-Ansichten):
- * Umschalter zwischen Kalenderblatt, Galerie, Zweispaltig und Liste –
- * alle vier Ansichten existieren, aber nur eine ist gleichzeitig sichtbar.
+ * Umschalter zwischen Kalenderblatt, Galerie, Zweispaltig, Liste und
+ * Kalender (Jahres-Kalender) – alle fünf Ansichten existieren, aber nur
+ * eine ist gleichzeitig sichtbar.
  *
  * Ohne JavaScript wechselt der Umschalter per Link (URL-Variable
- * ?ansicht=kalender|galerie|zwei|liste). Vorgabe-Ansicht, Eintragszahl der
+ * ?ansicht=kalender|galerie|zwei|liste|jahr). Vorgabe-Ansicht, Eintragszahl der
  * Raster-Ansichten und Inhaltsbreite („wide“ = breite Fläche, „full“ =
  * ganze Fensterbreite) stellt man im Customizer ein (Abschnitt
  * „Tagebuch-Startseite“, inc/customizer.php); die Deep-Link-Variablen
- * ?ansicht=…, ?kalender=… und ?anzahl=…/… bleiben beim Wechsel erhalten
- * und gehen den Vorgaben vor.
+ * ?ansicht=…, ?kalender=…, ?jahr=… und ?anzahl=…/… bleiben beim Wechsel
+ * erhalten und gehen den Vorgaben vor.
  *
  * @package MSC_Diary
  */

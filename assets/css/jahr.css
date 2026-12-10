@@ -1,0 +1,368 @@
+/**
+ * MSC Diary – Ansicht „Kalender“ (Jahresübersicht, [msc_jahr]).
+ * Das Jahr als zwölf Monatsblätter: Tage mit Einträgen dunkel hervorgehoben,
+ * mit Beitragsbild des ersten Eintrags. Kopf mit Jahreszahl (öffnet die
+ * Jahres-Auswahl) und Vor/Heute/Zurück als echte Links (?jahr=…).
+ * Design über --msc-* Variablen der Wurzel (Standardwerte in base.css,
+ * überschreibbar per Panel/Vorlage).
+ *
+ * @package MSC_Diary
+ */
+
+.msc-jahr {
+	max-width: var(--wp--style--global--wide-size);
+	margin-inline: auto;
+}
+
+.msc-jahr.is-loading .msc-jahr__grid {
+	opacity: 0.55;
+	pointer-events: none;
+}
+
+/* --- Kopf: Jahreszahl, Jahres-Auswahl, Blättern -------------------------- */
+
+.msc-jahr__head {
+	display: grid;
+	grid-template-columns: 1fr auto;
+	gap: var(--wp--preset--spacing--30) var(--wp--preset--spacing--40);
+	align-items: center;
+	margin-bottom: var(--wp--preset--spacing--40);
+}
+
+.msc-jahr__labelwrap {
+	grid-column: 1;
+	position: relative;
+	min-width: 0;
+}
+
+.msc-jahr__label {
+	margin: 0;
+}
+
+/* Die Jahreszahl selbst ist der Auslöser der Jahres-Auswahl (JS-only;
+ * ohne JavaScript bleibt sie als überschriftengroße Zahl stehen). */
+.msc-jahr__yearbtn {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.45rem;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: var(--msc-text);
+	font-family: var(--wp--preset--font-family--display);
+	font-size: var(--wp--preset--font-size--x-large);
+	font-weight: 400;
+	line-height: 1.15;
+	cursor: pointer;
+	transition: color 0.15s ease;
+}
+
+.msc-jahr__yearbtn svg {
+	opacity: 0.5;
+	transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.msc-jahr__yearbtn:hover {
+	color: var(--msc-accent);
+}
+
+.msc-jahr__yearbtn:hover svg {
+	opacity: 1;
+}
+
+.msc-jahr__yearbtn[aria-expanded="true"] svg {
+	transform: rotate(180deg);
+}
+
+.msc-jahr__yearbtn:focus-visible {
+	outline: 2px solid var(--msc-accent);
+	outline-offset: 3px;
+	border-radius: 4px;
+}
+
+html.no-js .msc-jahr__picker {
+	display: none;
+}
+
+.msc-jahr__nav {
+	grid-column: 2;
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+.msc-jahr__navbtn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 2.75rem;
+	min-height: 2.75rem;
+	border: var(--msc-border-w) solid var(--msc-line);
+	border-radius: var(--msc-btn-radius);
+	background: color-mix(in srgb, var(--msc-text) 4%, var(--msc-surface));
+	color: var(--msc-text);
+	font-size: 1.5rem;
+	line-height: 1;
+	text-decoration: none;
+	transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.msc-jahr__navbtn:hover {
+	border-color: var(--msc-accent);
+	color: var(--msc-accent);
+}
+
+.msc-jahr__navbtn--today {
+	min-height: 2.75rem;
+	padding: var(--msc-btn-pad-y) var(--msc-btn-pad-x);
+	font-family: var(--wp--preset--font-family--body);
+	font-size: var(--msc-btn-font);
+	font-weight: 600;
+}
+
+.msc-jahr__navbtn--today.is-hidden {
+	/* Unsichtbar, aber im Fluss: Die Kopfzeile springt nicht. */
+	visibility: hidden;
+}
+
+/* Platzhalter ohne Ziel (Zukunftssperre, Editor-Vorschau). */
+.msc-jahr__navbtn[aria-disabled="true"] {
+	opacity: 0.35;
+	pointer-events: none;
+}
+
+/* --- Jahres-Auswahl: Popover mit Jahren mit Einträgen -------------------- */
+/* JS-only (jahr.js); ohne JavaScript blättern Vor/Heute/Zurück als Links. */
+
+.msc-jahr__picker {
+	position: absolute;
+	top: calc(100% + 0.6rem);
+	left: 0;
+	z-index: 30;
+	width: min(19rem, calc(100vw - 3rem));
+	padding: var(--wp--preset--spacing--30);
+	border: var(--msc-border-w) solid var(--msc-line);
+	border-radius: var(--msc-radius);
+	background: var(--msc-surface);
+	box-shadow: var(--wp--preset--shadow--lifted, 0 2px 4px rgba(34, 28, 16, 0.08), 0 18px 50px rgba(34, 28, 16, 0.16));
+	color: var(--msc-text);
+}
+
+.msc-jahr__pickertitle {
+	margin: 0 0 0.6rem;
+	font-size: var(--wp--preset--font-size--small);
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: var(--msc-text-soft);
+}
+
+.msc-jahr__pickergrid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(4.4rem, 1fr));
+	gap: 4px;
+}
+
+.msc-jahr__pickeryearbtn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding: 0.45rem 0.2rem;
+	border: var(--msc-border-w) solid var(--msc-line);
+	border-radius: var(--msc-btn-radius);
+	background: color-mix(in srgb, var(--msc-text) 4%, var(--msc-surface));
+	color: var(--msc-text);
+	font-family: var(--wp--preset--font-family--display);
+	font-size: 0.95rem;
+	font-weight: 600;
+	line-height: 1.2;
+	text-decoration: none;
+	transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.msc-jahr__pickeryearbtn:hover {
+	border-color: var(--msc-accent);
+	color: var(--msc-accent);
+}
+
+.msc-jahr__pickeryearbtn:focus-visible {
+	outline: 2px solid var(--msc-accent);
+	outline-offset: 2px;
+}
+
+.msc-jahr__pickeryearbtn.is-active {
+	background: var(--msc-accent);
+	border-color: var(--msc-accent);
+	color: var(--msc-on-accent);
+}
+
+/* --- Zwölf Monatsblätter ------------------------------------------------ */
+
+.msc-jahr__grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr));
+	gap: var(--wp--preset--spacing--50);
+}
+
+.msc-jahr__month {
+	min-width: 0;
+	padding: clamp(0.9rem, 2vw, 1.25rem);
+	border: var(--msc-border-w) solid var(--msc-line);
+	border-radius: var(--msc-radius);
+	background: var(--msc-surface);
+	box-shadow: var(--msc-shadow);
+}
+
+.msc-jahr__monthhead {
+	margin: 0 0 0.6rem;
+	font-family: var(--wp--preset--font-family--display);
+	font-size: 1.05rem;
+	font-weight: 700;
+	line-height: 1.2;
+}
+
+.msc-jahr__monthlink {
+	color: inherit;
+	text-decoration: none;
+	transition: color 0.15s ease;
+}
+
+.msc-jahr__monthlink:hover {
+	color: var(--msc-accent);
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+}
+
+.msc-jahr__monthlink:focus-visible {
+	outline: 2px solid var(--msc-accent);
+	outline-offset: 2px;
+	border-radius: 4px;
+}
+
+/* --- Tagesraster eines Monats ------------------------------------------- */
+
+.msc-jahr__days {
+	display: grid;
+	grid-template-columns: repeat(7, minmax(0, 1fr));
+	gap: 3px;
+}
+
+.msc-jahr__wd {
+	padding-bottom: 0.15rem;
+	font-size: 0.62rem;
+	font-weight: 600;
+	text-align: center;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	color: var(--msc-text-soft);
+}
+
+.msc-jahr__day,
+.msc-jahr__daylink {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	aspect-ratio: 1;
+	min-width: 0;
+	border-radius: min(var(--msc-radius), 6px);
+	font-size: 0.8rem;
+	font-variant-numeric: tabular-nums;
+	line-height: 1;
+	overflow: hidden;
+}
+
+/* Tag ohne Eintrag. */
+.msc-jahr__day {
+	color: color-mix(in srgb, var(--msc-text) 45%, transparent);
+}
+
+/* Tag mit Eintrag: dunkel hervorgehoben, Beitragsbild als Füllung. */
+.msc-jahr__daylink {
+	background: var(--msc-text);
+	color: var(--msc-on-accent);
+	text-decoration: none;
+}
+
+.msc-jahr__thumb {
+	position: absolute;
+	inset: 0;
+}
+
+.msc-jahr__thumb::after {
+	/* Abdunkeln, damit die Zahl über dem Bild lesbar bleibt. */
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: color-mix(in srgb, var(--msc-text) 30%, transparent);
+}
+
+.msc-jahr__img {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.msc-jahr__num {
+	position: relative;
+	z-index: 1;
+	font-weight: 600;
+	text-shadow: 0 1px 2px color-mix(in srgb, var(--msc-text) 55%, transparent);
+}
+
+.msc-jahr__count {
+	position: absolute;
+	top: 2px;
+	right: 2px;
+	z-index: 1;
+	min-width: 1.1em;
+	padding: 0 0.3em;
+	border-radius: 999px;
+	background: var(--msc-accent);
+	color: var(--msc-on-accent);
+	font-size: 0.62rem;
+	font-weight: 700;
+	line-height: 1.5;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.msc-jahr__daylink {
+		transition: transform 0.15s ease;
+	}
+
+	.msc-jahr__daylink:hover {
+		transform: scale(1.12);
+	}
+}
+
+.msc-jahr__daylink:hover {
+	z-index: 2;
+}
+
+.msc-jahr__daylink:focus-visible {
+	outline: 2px solid var(--msc-accent);
+	outline-offset: 1px;
+	z-index: 2;
+}
+
+/* --- Schmal (Mobile): Kopf stapeln -------------------------------------- */
+
+@media (max-width: 782px) {
+	.msc-jahr__head {
+		grid-template-columns: 1fr;
+	}
+
+	.msc-jahr__labelwrap,
+	.msc-jahr__nav {
+		grid-column: 1;
+		grid-row: auto;
+		justify-self: start;
+	}
+
+	.msc-jahr__grid {
+		grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+		gap: var(--wp--preset--spacing--40);
+	}
+}

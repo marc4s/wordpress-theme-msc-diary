@@ -422,6 +422,45 @@
 	}
 
 	/**
+	 * Tag-Deep-Link (?kalendertag=YYYY-MM-DD, vom Jahres-Kalender): Im Buch
+	 * den gewünschten Tag aufschlagen und das Blatt an den Anfang scrollen.
+	 * Ohne JavaScript springt der Browser über den Anker #msc-kal-tag
+	 * direkt zum Tages-Abschnitt in der Liste — hier nur der Buch-Modus.
+	 *
+	 * @param {HTMLElement} root Block-Instanz.
+	 */
+	function landingDay( root ) {
+		var tag = '';
+		try {
+			tag = new URLSearchParams( window.location.search ).get( 'kalendertag' ) || '';
+		} catch ( err ) {
+			return;
+		}
+		if ( ! tag || ! root.classList.contains( 'msc-kal--book' ) ) {
+			return;
+		}
+
+		var day = root.querySelector( '.msc-kal__day[data-date="' + tag + '"]' );
+		if ( ! day ) {
+			return;
+		}
+
+		var days = bookDays( root );
+		var index = days.indexOf( day );
+		if ( index < 0 ) {
+			return;
+		}
+
+		setBookPage( root, index, false );
+
+		var sheet = root.querySelector( '.msc-kal__sheet' );
+		if ( sheet && typeof sheet.scrollIntoView === 'function' ) {
+			var reduce = window.matchMedia && window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
+			sheet.scrollIntoView( { behavior: reduce ? 'auto' : 'smooth', block: 'start' } );
+		}
+	}
+
+	/**
 	 * Ein Kalenderblatt initialisieren (Klick-Delegation).
 	 *
 	 * @param {HTMLElement} root .msc-kal-Instanz.
@@ -433,6 +472,7 @@
 		root.dataset.kalInit = '1';
 
 		buildBook( root );
+		landingDay( root );
 
 		var busy = false;
 

@@ -20,7 +20,8 @@
 .msc-bgal,
 .msc-egal,
 .msc-zwei,
-.msc-list {
+.msc-list,
+.msc-jahr {
 	--msc-accent: var(--wp--preset--color--accent, #a3552b);
 	--msc-surface: var(--wp--preset--color--base, #f6f3ec);
 	--msc-text: var(--wp--preset--color--contrast, #221f19);

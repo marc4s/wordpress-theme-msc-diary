@@ -45,11 +45,17 @@ function msc_diary_kalenderblatt_defaults(): array {
 /**
  * Einträge als Tages-Abschnitte mit Karten ausgeben (Hauptkörper und Fallback).
  *
- * @param WP_Query            $query Abfrage mit Beiträgen (have_posts() == true).
- * @param array<string,mixed> $attrs Block-Attribute.
+ * Jeder Tages-Abschnitt trägt data-date="YYYY-MM-DD" (Jahres-Kalender und
+ * JS nutzen das als Anker). Mit $anchor_tag bekommt genau dieser Abschnitt
+ * zusätzlich die ID msc-kal-tag, auf die Deep-Links
+ * (?kalender=…&kalendertag=…#msc-kal-tag) springen.
+ *
+ * @param WP_Query            $query      Abfrage mit Beiträgen (have_posts() == true).
+ * @param array<string,mixed> $attrs      Block-Attribute.
+ * @param string              $anchor_tag 'Y-m-d' des zu markierenden Tages oder ''.
  * @return string[] HTML-Teile.
  */
-function msc_diary_kalenderblatt_day_sections( WP_Query $query, array $attrs ): array {
+function msc_diary_kalenderblatt_day_sections( WP_Query $query, array $attrs, string $anchor_tag = '' ): array {
 	$parts    = array();
 	$last_day = '';
 	$index    = 0;
@@ -58,12 +64,15 @@ function msc_diary_kalenderblatt_day_sections( WP_Query $query, array $attrs ): 
 		$query->the_post();
 		$post   = get_post();
 		$day_id = get_the_date( 'Ymd', $post );
+		$iso    = get_the_date( 'Y-m-d', $post );
 
 		if ( $day_id !== $last_day ) {
 			if ( '' !== $last_day ) {
 				$parts[] = '</section>';
 			}
-			$parts[] = '<section class="msc-kal__day"><h3 class="msc-kal__dayhead">'
+			$parts[] = '<section class="msc-kal__day" data-date="' . esc_attr( $iso ) . '"'
+				. ( $anchor_tag === $iso ? ' id="msc-kal-tag"' : '' )
+				. '><h3 class="msc-kal__dayhead">'
 				. esc_html( date_i18n( __( 'l, j. F Y', 'msc-diary' ), (int) get_post_timestamp( $post ) ) )
 				. '</h3>';
 			$last_day = $day_id;
@@ -224,6 +233,30 @@ function msc_diary_kalenderblatt_view( array $attrs, array $context = array() ):
 	$today     = msc_diary_current_period( $mode );
 	$neighbors = msc_diary_period_neighbors( $mode, $period );
 
+	/*
+	 * Tag-Deep-Link (?kalendertag=YYYY-MM-DD, nur echter Seitenaufruf):
+	 * Der Tag bekommt den Anker msc-kal-tag, auf den der Jahres-Kalender
+	 * verlinkt („Tag mit mehreren Einträgen“). Nur gültig, wenn er in die
+	 * angezeigte Periode fällt — sonst wird er ignoriert.
+	 */
+	$anchor_tag = '';
+	if ( ! empty( $context['deep_link'] ) && $bounds && isset( $_GET['kalendertag'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$req_tag = sanitize_text_field( (string) wp_unslash( $_GET['kalendertag'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		if ( preg_match( '/^(\d{4})-(\d{2})-(\d{2})$/', $req_tag, $m ) ) {
+			try {
+				$tag_date = new DateTimeImmutable( $m[1] . '-' . $m[2] . '-' . $m[3] . ' 12:00:00', wp_timezone() );
+			} catch ( Exception $e ) {
+				$tag_date = null;
+			}
+			if ( $tag_date
+				&& $tag_date->format( 'Y-m-d' ) === $req_tag
+				&& $tag_date >= $bounds['start']->setTime( 0, 0 )
+				&& $tag_date <= $bounds['end']->setTime( 23, 59, 59 ) ) {
+				$anchor_tag = $req_tag;
+			}
+		}
+	}
+
 	/* Nächster Zeitraum unter der Zukunftssperre ausblenden (Start in der Zukunft). */
 	$next = $neighbors['next'];
 	if ( '' !== $next && empty( $attrs['allowFuture'] ) ) {
@@ -351,7 +384,7 @@ function msc_diary_kalenderblatt_view( array $attrs, array $context = array() ):
 		if ( ! $query->have_posts() ) {
 			$out = array_merge( $out, msc_diary_kalenderblatt_empty_body( $attrs, $mode, $period, $label ) );
 		} else {
-			$out = array_merge( $out, msc_diary_kalenderblatt_day_sections( $query, $attrs ) );
+			$out = array_merge( $out, msc_diary_kalenderblatt_day_sections( $query, $attrs, $anchor_tag ) );
 		}
 	}
 
