@@ -1,0 +1,41 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/theme.json",
+	"version": 3,
+	"title": "Nacht",
+	"settings": {
+		"color": {
+			"palette": [
+				{ "slug": "base", "color": "#1f1c17", "name": "Papier" },
+				{ "slug": "base-2", "color": "#2b261f", "name": "Papier hell" },
+				{ "slug": "contrast", "color": "#f1ede3", "name": "Tinte" },
+				{ "slug": "contrast-2", "color": "#a89e8d", "name": "Tinte weich" },
+				{ "slug": "accent", "color": "#d08457", "name": "Kupfer" },
+				{ "slug": "accent-2", "color": "#8ab4b9", "name": "Petrol" },
+				{ "slug": "line", "color": "#403a30", "name": "Linie" },
+				{ "slug": "papier", "color": "#2a251e", "name": "Tagebuch-Papier" },
+				{ "slug": "ink", "color": "#f1ede3", "name": "Dunkle Tinte" },
+				{ "slug": "ink-line", "color": "#524a3b", "name": "Tintenlinie" },
+				{ "slug": "signal", "color": "#b3402a", "name": "Signal" }
+			]
+		},
+		"shadow": {
+			"presets": [
+				{
+					"slug": "soft",
+					"name": "Weich",
+					"shadow": "0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 30px rgba(0, 0, 0, 0.3)"
+				},
+				{
+					"slug": "lifted",
+					"name": "Erhoben",
+					"shadow": "0 2px 4px rgba(0, 0, 0, 0.4), 0 18px 50px rgba(0, 0, 0, 0.45)"
+				}
+			]
+		},
+		"custom": {
+			"msc": {
+				"backdrop": "color-mix(in srgb, black 80%, transparent)"
+			}
+		}
+	}
+}

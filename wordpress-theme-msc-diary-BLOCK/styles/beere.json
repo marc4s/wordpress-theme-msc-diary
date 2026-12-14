@@ -1,0 +1,22 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/theme.json",
+	"version": 3,
+	"title": "Beere",
+	"settings": {
+		"color": {
+			"palette": [
+				{ "slug": "base", "color": "#f2eae8", "name": "Papier" },
+				{ "slug": "base-2", "color": "#fbf5f3", "name": "Papier hell" },
+				{ "slug": "contrast", "color": "#2c2024", "name": "Tinte" },
+				{ "slug": "contrast-2", "color": "#6f5a61", "name": "Tinte weich" },
+				{ "slug": "accent", "color": "#963a53", "name": "Kupfer" },
+				{ "slug": "accent-2", "color": "#476b5c", "name": "Petrol" },
+				{ "slug": "line", "color": "#e5d3ce", "name": "Linie" },
+				{ "slug": "papier", "color": "#f0e0da", "name": "Tagebuch-Papier" },
+				{ "slug": "ink", "color": "#281d22", "name": "Dunkle Tinte" },
+				{ "slug": "ink-line", "color": "#57424b", "name": "Tintenlinie" },
+				{ "slug": "signal", "color": "#b3402a", "name": "Signal" }
+			]
+		}
+	}
+}

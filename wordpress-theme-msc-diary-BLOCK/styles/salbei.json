@@ -1,0 +1,22 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/theme.json",
+	"version": 3,
+	"title": "Salbei",
+	"settings": {
+		"color": {
+			"palette": [
+				{ "slug": "base", "color": "#eef0e3", "name": "Papier" },
+				{ "slug": "base-2", "color": "#f8f9f0", "name": "Papier hell" },
+				{ "slug": "contrast", "color": "#262e20", "name": "Tinte" },
+				{ "slug": "contrast-2", "color": "#5a644d", "name": "Tinte weich" },
+				{ "slug": "accent", "color": "#5f7030", "name": "Kupfer" },
+				{ "slug": "accent-2", "color": "#a3552b", "name": "Petrol" },
+				{ "slug": "line", "color": "#d9ddc4", "name": "Linie" },
+				{ "slug": "papier", "color": "#e7ecd3", "name": "Tagebuch-Papier" },
+				{ "slug": "ink", "color": "#232b19", "name": "Dunkle Tinte" },
+				{ "slug": "ink-line", "color": "#48533a", "name": "Tintenlinie" },
+				{ "slug": "signal", "color": "#b3402a", "name": "Signal" }
+			]
+		}
+	}
+}

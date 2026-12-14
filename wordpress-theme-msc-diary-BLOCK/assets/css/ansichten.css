@@ -1,0 +1,51 @@
+/**
+ * MSC Diary – Block „Ansichten“ (msc-diary/ansichten).
+ *
+ * Portiert aus dem klassischen site.css (Startseiten-Umschalter): Pillen,
+ * aktiv gefüllt. Der Block gibt den Umschalter und darunter die aktive
+ * Ansicht unverändert aus — die Ansichts-Styles kommen über deren eigene
+ * Blöcke (wp_enqueue_block_style), das Verhalten über die Frontend-Scripts.
+ *
+ * Der Umschalter ist eine echte Navigation (Links mit ?ansicht=…) und
+ * funktioniert ohne JavaScript.
+ *
+ * @package MSC_Diary
+ */
+
+/* Im Block-Theme sitzt der Block in einer constrained-Fläche; ohne eigene
+   Breite bliebe der Umschalter auf der Inhaltsbreite (680px) hängen. Er
+   folgt der Ansicht darunter auf die breite Fläche — bei „vollständig“
+   ausgerichtetem Block läuft die Ansicht in die volle Fensterbreite, der
+   Umschalter bleibt wie im klassischen msc-main auf wide-size zentriert. */
+.msc-viewswitch {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--wp--preset--spacing--20);
+	max-width: var(--wp--style--global--wide-size, 1200px);
+	margin-inline: auto;
+	margin-bottom: var(--wp--preset--spacing--50);
+}
+
+.msc-viewswitch__btn {
+	display: inline-block;
+	border: 1px solid var(--wp--preset--color--line, #e2dbcc);
+	border-radius: 999px;
+	background: var(--wp--preset--color--base-2, #fffdf8);
+	color: var(--wp--preset--color--contrast);
+	padding: 0.6rem 1.25rem;
+	font-size: var(--wp--preset--font-size--small);
+	text-decoration: none;
+}
+
+.msc-viewswitch__btn:hover { text-decoration: underline; }
+
+.msc-viewswitch__btn.is-active {
+	background: var(--wp--preset--color--accent, #a3552b);
+	border-color: var(--wp--preset--color--accent, #a3552b);
+	color: var(--wp--preset--color--base, #fffdf8);
+}
+
+.msc-viewswitch__btn:focus-visible {
+	outline: 2px solid var(--wp--preset--color--accent, #a3552b);
+	outline-offset: 2px;
+}

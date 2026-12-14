@@ -1,0 +1,41 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "msc-diary/zweispaltig",
+	"version": "2.9.0",
+	"title": "Zweispaltig",
+	"category": "msc-diary",
+	"description": "Zwei Spalten großer Eintrags-Karten als Magazin-Raster – mit Zeitraum-Steuerelement und „Mehr laden“.",
+	"textdomain": "msc-diary",
+	"attributes": {
+		"count": { "type": "number", "default": 12 },
+		"timeframe": { "type": "string", "default": "all", "enum": [ "all", "7d", "30d", "90d", "365d" ] },
+		"order": { "type": "string", "default": "newest", "enum": [ "newest", "oldest" ] },
+		"periodNav": { "type": "boolean", "default": true },
+		"anzahl": { "type": "number", "default": 100, "enum": [ 25, 50, 100, 0 ] },
+		"imageSize": { "type": "string", "default": "large" },
+		"category": { "type": "string", "default": "" },
+		"showImages": { "type": "boolean", "default": true },
+		"showTitle": { "type": "boolean", "default": true },
+		"showDate": { "type": "boolean", "default": true },
+		"showExcerpt": { "type": "boolean", "default": true },
+		"showComments": { "type": "boolean", "default": false },
+		"lightbox": { "type": "boolean", "default": true },
+		"loadMore": { "type": "boolean", "default": true },
+		"excerptLength": { "type": "number", "default": 40 },
+		"accentColor": { "type": "string", "default": "" },
+		"surfaceColor": { "type": "string", "default": "" },
+		"textColor": { "type": "string", "default": "" },
+		"lineColor": { "type": "string", "default": "" },
+		"radius": { "type": "number", "default": 0 },
+		"buttonShape": { "type": "string", "default": "", "enum": [ "", "eckig", "gerundet", "rund" ] },
+		"buttonSize": { "type": "string", "default": "", "enum": [ "", "klein", "mittel", "gross" ] }
+	},
+	"supports": {
+		"html": false,
+		"align": [ "wide", "full" ],
+		"spacing": { "margin": true, "padding": true }
+	},
+	"editorScript": "msc-diary-editor",
+	"style": "msc-diary-base"
+}

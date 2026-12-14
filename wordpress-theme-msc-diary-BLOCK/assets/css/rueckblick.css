@@ -1,0 +1,57 @@
+/**
+ * MSC Diary – Block „Heutiger Rückblick“ (msc-diary/rueckblick).
+ *
+ * Portiert aus dem klassischen site.css (dort gerendert von
+ * msc_diary_rueckblick() in header.php): dezente Zeile unter dem Menü —
+ * klein, Textfarbe weich, Link in Kupfer. Geladen per
+ * wp_enqueue_block_style, nur wenn der Block im Einsatz ist.
+ *
+ * Im Block-Theme sitzt der Block als Kind der constrained-Kopfzeile. Die
+ * Layout-Regeln von WordPress (nullspezifisch per :where) schränken Kinder
+ * auf die Inhaltsbreite ein — die Regeln hier (klassenspezifisch) rücken
+ * die Zeile auf die breite Fläche, wie im klassischen Header.
+ *
+ * @package MSC_Diary
+ */
+
+.msc-rueckblick {
+	max-width: var(--wp--style--global--wide-size, 1200px);
+	margin-inline: auto;
+	margin-top: calc(-1 * var(--wp--preset--spacing--20));
+	font-size: var(--wp--preset--font-size--small);
+	line-height: 1.5;
+	color: var(--wp--preset--color--contrast-2, #5f594e);
+}
+
+/* Mit Attribut „Einzug am Logo“ auf die Flucht des Titel-Texts rücken
+   (72px Logo-Breite + spacing-30 Abstand, wie im Header-Part) — Titel,
+   Menü und Rückblick stehen dann bündig untereinander; ohne Logo bleibt
+   es an der Kante. */
+.msc-rueckblick--logo {
+	padding-left: calc(72px + var(--wp--preset--spacing--30, 1rem));
+}
+
+.msc-rueckblick__link {
+	color: inherit;
+	text-decoration: underline;
+	text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+	text-underline-offset: 0.2em;
+	transition: color 0.15s ease, text-decoration-color 0.15s ease;
+}
+
+.msc-rueckblick__link:hover {
+	color: var(--wp--preset--color--accent, #a3552b);
+	text-decoration-color: currentColor;
+}
+
+.msc-rueckblick__link:focus-visible {
+	outline: 2px solid var(--wp--preset--color--accent, #a3552b);
+	outline-offset: 2px;
+	border-radius: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.msc-rueckblick__link {
+		transition: none;
+	}
+}

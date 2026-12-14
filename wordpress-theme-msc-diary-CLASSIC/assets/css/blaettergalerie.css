@@ -1,0 +1,109 @@
+/**
+ * MSC Diary – Block „Blättergalerie“.
+ * Neuester Eintrag groß oben, ältere Blätter als Stapel darunter, der beim
+ * Scrollen überblättert wird. Der Effekt gilt nur mit JavaScript (html.js);
+ * ohne JS bleibt eine normale, vollwertige Liste. --p (0–1) setzt das JS
+ * pro Blatt, --i und --n liefert das PHP. Design über --msc-* Variablen
+ * der Wurzel (Standardwerte in base.css, überschreibbar per Panel/Vorlage).
+ *
+ * @package MSC_Diary
+ */
+
+.msc-bgal {
+	max-width: var(--wp--style--global--wide-size);
+	margin-inline: auto;
+}
+
+.msc-bgal__sheet {
+	--p: 0;
+}
+
+/* --- Mit JavaScript: Kalenderblock-Stapel ----------------------------- */
+
+html.js .msc-bgal__viewport {
+	height: min(78vh, 680px);
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	border-radius: var(--msc-radius);
+}
+
+html.js .msc-bgal__track {
+	padding-bottom: 25vh; /* Platz, damit das unterste Blatt ganz nach oben kann. */
+}
+
+html.js .msc-bgal__sheet {
+	position: sticky;
+	top: min(calc(var(--i) * 0.75rem), 20vh);
+	margin-bottom: 0.75rem;
+	background: var(--msc-surface);
+	border: var(--msc-border-w) solid var(--msc-line);
+	border-radius: var(--msc-radius);
+	box-shadow: var(--msc-shadow);
+	padding: clamp(1rem, 2.5vw, 2rem);
+	will-change: transform;
+	transform-origin: 50% 0;
+	transform: scale(calc(1 - var(--p) * 0.05));
+	transition: box-shadow 0.2s ease;
+}
+
+html.js .msc-bgal__sheet.is-past {
+	opacity: 0.85;
+}
+
+html.js .msc-bgal__sheet.is-current {
+	box-shadow: var(--wp--preset--shadow--lifted, var(--msc-shadow));
+}
+
+html.js .msc-bgal__viewport:focus-visible {
+	outline: 2px solid var(--msc-accent);
+	outline-offset: 4px;
+}
+
+/* --- Hinweis unter dem Stapel ----------------------------------------- */
+
+.msc-bgal__hint {
+	margin: var(--wp--preset--spacing--30) 0 0;
+	text-align: center;
+	font-size: var(--wp--preset--font-size--small);
+	color: var(--msc-text-soft);
+}
+
+html.js .msc-bgal.is-scrolled .msc-bgal__hint {
+	opacity: 0;
+	transition: opacity 0.3s ease;
+	pointer-events: none;
+}
+
+/* --- Ohne JavaScript: normale Liste ----------------------------------- */
+
+html.no-js .msc-bgal__hint {
+	display: none;
+}
+
+html.no-js .msc-bgal__sheet {
+	background: var(--msc-surface);
+	border: var(--msc-border-w) solid var(--msc-line);
+	border-radius: var(--msc-radius);
+	padding: clamp(1rem, 2.5vw, 2rem);
+	margin-bottom: var(--wp--preset--spacing--40);
+}
+
+/* --- Mobil ------------------------------------------------------------ */
+
+@media (max-width: 600px) {
+	html.js .msc-bgal__viewport {
+		height: min(72vh, 560px);
+	}
+
+	html.js .msc-bgal__sheet {
+		top: min(calc(var(--i) * 0.5rem), 14vh);
+		padding: 1rem;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html.js .msc-bgal__sheet {
+		transform: none;
+		transition: none;
+	}
+}

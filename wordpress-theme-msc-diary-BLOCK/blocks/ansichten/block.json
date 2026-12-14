@@ -1,0 +1,20 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "msc-diary/ansichten",
+	"version": "2.9.0",
+	"title": "Ansichten",
+	"category": "msc-diary",
+	"description": "Ansichtsumschalter (Jahr, Kalenderblatt, Galerie, Zweispaltig, Liste) mit der gewählten Ansicht darunter – portiert die klassische Startseite.",
+	"textdomain": "msc-diary",
+	"attributes": {
+		"defaultView": { "type": "string", "default": "kalender", "enum": [ "kalender", "galerie", "zwei", "liste", "jahr" ] },
+		"anzahl": { "type": "number", "default": 100, "enum": [ 25, 50, 100, 0 ] }
+	},
+	"supports": {
+		"html": false,
+		"align": [ "wide", "full" ],
+		"spacing": { "margin": true, "padding": true }
+	},
+	"editorScript": "msc-diary-editor"
+}

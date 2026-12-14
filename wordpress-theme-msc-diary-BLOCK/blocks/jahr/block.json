@@ -1,0 +1,29 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "msc-diary/jahr",
+	"version": "2.9.0",
+	"title": "Jahres-Kalender",
+	"category": "msc-diary",
+	"description": "Zwölf Monatsblätter eines Jahres: besetzte Tage dunkel mit Vorschaubild – Monat führt zum Kalenderblatt, Tag zum Beitrag.",
+	"textdomain": "msc-diary",
+	"attributes": {
+		"category": { "type": "string", "default": "" },
+		"showThumbs": { "type": "boolean", "default": true },
+		"allowFuture": { "type": "boolean", "default": false },
+		"accentColor": { "type": "string", "default": "" },
+		"surfaceColor": { "type": "string", "default": "" },
+		"textColor": { "type": "string", "default": "" },
+		"lineColor": { "type": "string", "default": "" },
+		"radius": { "type": "number", "default": 0 },
+		"buttonShape": { "type": "string", "default": "", "enum": [ "", "eckig", "gerundet", "rund" ] },
+		"buttonSize": { "type": "string", "default": "", "enum": [ "", "klein", "mittel", "gross" ] }
+	},
+	"supports": {
+		"html": false,
+		"align": [ "wide", "full" ],
+		"spacing": { "margin": true, "padding": true }
+	},
+	"editorScript": "msc-diary-editor",
+	"style": "msc-diary-base"
+}

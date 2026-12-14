@@ -1,0 +1,40 @@
+/**
+ * MSC Diary – Ansicht „Zweispaltig“ ([msc_zweispaltig]).
+ * Zwei Spalten großer Eintrags-Karten (Donovan-artiges Blog-Grid) —
+ * die Karten sind die gemeinsame msc-entry-Karte aus assets/css/base.css.
+ * Zeitraum-Steuerelement, „Mehr laden“ und Leuchtkasten stehen ebenfalls
+ * in base.css. Design über --msc-* Variablen der Wurzel (Standardwerte in
+ * base.css, überschreibbar per Panel/Vorlage).
+ *
+ * @package MSC_Diary
+ */
+
+.msc-zwei {
+	max-width: var(--wp--style--global--wide-size);
+	margin-inline: auto;
+}
+
+/* --- Raster: zwei Spalten, unter 600px eine ----------------------------- */
+
+.msc-zwei__grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: var(--wp--preset--spacing--50);
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.msc-zwei__item {
+	min-width: 0;
+	margin: 0;
+}
+
+/* --- Mobil -------------------------------------------------------------- */
+
+@media (max-width: 600px) {
+	.msc-zwei__grid {
+		grid-template-columns: 1fr;
+		gap: var(--wp--preset--spacing--40);
+	}
+}

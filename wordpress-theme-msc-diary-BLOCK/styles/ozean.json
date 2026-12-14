@@ -1,0 +1,22 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/theme.json",
+	"version": 3,
+	"title": "Ozean",
+	"settings": {
+		"color": {
+			"palette": [
+				{ "slug": "base", "color": "#e9eef1", "name": "Papier" },
+				{ "slug": "base-2", "color": "#f6f9fa", "name": "Papier hell" },
+				{ "slug": "contrast", "color": "#1b2a32", "name": "Tinte" },
+				{ "slug": "contrast-2", "color": "#4f626c", "name": "Tinte weich" },
+				{ "slug": "accent", "color": "#1f6a63", "name": "Kupfer" },
+				{ "slug": "accent-2", "color": "#a3552b", "name": "Petrol" },
+				{ "slug": "line", "color": "#d1dde1", "name": "Linie" },
+				{ "slug": "papier", "color": "#e2edee", "name": "Tagebuch-Papier" },
+				{ "slug": "ink", "color": "#17262c", "name": "Dunkle Tinte" },
+				{ "slug": "ink-line", "color": "#3d535b", "name": "Tintenlinie" },
+				{ "slug": "signal", "color": "#b3402a", "name": "Signal" }
+			]
+		}
+	}
+}
