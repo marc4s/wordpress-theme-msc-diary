@@ -352,6 +352,21 @@ Attribut ohne Wert = ja; „nein“, „aus“, „no“, „off“, „false“
 
 == Changelog ==
 
+= 2.9.1 =
+* **Kalenderblatt: Hauptbild vollständig im Blatt** – Das Foto wird
+  unbeschnitten in seiner natürlichen Proportion gezeigt und seine Höhe an
+  den Sichtbereich gekoppelt (maximal rund die halbe Bildschirmhöhe): Bild
+  und Text darunter passen ohne Scrollen aufs Blatt — auch bei hochkant
+  aufgenommenen Fotos und unabhängig vom Browser-Zoom. Der Datums-Platzhalter
+  behält sein 4:3-Format.
+* **Kalenderblatt (Buchmodus): Pfeile am Hauptbild** – Schmale, bildhohe
+  Vor-/Zurück-Pfeile links und rechts vom ersten Bild der offenen Seite
+  blättern zum vorigen bzw. nächsten Beitrag und über die Periodengrenze
+  hinaus — wie die Umblätter-Tasten unten auf dem Blatt. Die Pfeile sind
+  außen am Blattrahmen verankert und stehen bei wechselnden Bildgrößen
+  (Hoch-/Querformat, Zoom) stets an derselben Position (an den Rändern
+  des Archivs deaktiviert; nur mit JavaScript).
+
 = 2.9.0 =
 * **Neue Ansicht „Jahr“ (Jahres-Kalender)**: [msc_jahr] zeigt das Jahr
   als zwölf Monatsblätter; Tage mit Einträgen sind dunkel hervorgehoben und

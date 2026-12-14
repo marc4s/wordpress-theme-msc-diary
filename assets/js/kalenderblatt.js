@@ -116,10 +116,11 @@
 	}
 
 	/**
-	 * Umblätter-Tasten der offenen Seite pflegen: Sie stehen immer an derselben
-	 * Stelle. Am ersten Tag schaltet „Zurück“ in den vorigen Zeitraum, am
-	 * letzten Tag „Vor“ in den nächsten — sofern dieser Zeitraum existiert
-	 * (Zukunftssperre: Taste dann deaktiviert). Tooltips zeigen das Kürzel.
+	 * Umblätter-Tasten und Bild-Pfeile der offenen Seite pflegen: Sie
+	 * stehen immer an derselben Stelle. Am ersten Tag schaltet „Zurück“ in
+	 * den vorigen Zeitraum, am letzten Tag „Vor“ in den nächsten — sofern
+	 * dieser Zeitraum existiert (Zukunftssperre: Taste dann deaktiviert).
+	 * Tooltips zeigen das Kürzel.
 	 *
 	 * @param {HTMLElement} root  Block-Instanz.
 	 * @param {HTMLElement} day   Offene Seite.
@@ -146,6 +147,25 @@
 			var nextLabel = toNext ? 'Nächsten Zeitraum aufschlagen' : 'Nächsten Tag aufschlagen';
 			next.setAttribute( 'aria-label', nextLabel );
 			next.title = nextLabel + ' (→)';
+		}
+
+		/* Pfeile am Hauptbild: gleiche Randlogik, eigenes Vokabular. */
+		var mediaPrev = day.querySelector( '.msc-kal__medianavbtn--prev' );
+		if ( mediaPrev ) {
+			var mediaToPeriod = 0 === index;
+			mediaPrev.disabled = mediaToPeriod && ! canPrev;
+			var mediaPrevLabel = mediaToPeriod ? 'Vorigen Zeitraum aufschlagen' : 'Voriger Beitrag';
+			mediaPrev.setAttribute( 'aria-label', mediaPrevLabel );
+			mediaPrev.title = mediaPrevLabel;
+		}
+
+		var mediaNext = day.querySelector( '.msc-kal__medianavbtn--next' );
+		if ( mediaNext ) {
+			var mediaToNext = count - 1 === index;
+			mediaNext.disabled = mediaToNext && ! canNext;
+			var mediaNextLabel = mediaToNext ? 'Nächsten Zeitraum aufschlagen' : 'Nächster Beitrag';
+			mediaNext.setAttribute( 'aria-label', mediaNextLabel );
+			mediaNext.title = mediaNextLabel;
 		}
 	}
 
@@ -275,6 +295,59 @@
 			return;
 		}
 		setBookPage( root, target, true );
+	}
+
+	/**
+	 * Schmale, bildhohe Vor-/Zurück-Pfeile seitlich am Hauptbild der Seite
+	 * aufsetzen (nur Buchmodus): Ein Klick blättert zum vorigen bzw.
+	 * nächsten Tag und über die Periodengrenze hinaus — gleiches Verhalten
+	 * wie die Umblätter-Tasten unten auf dem Blatt.
+	 *
+	 * @param {HTMLElement} content Seiteninhalt (msc-kal__pagecontent).
+	 */
+	function buildMediaNav( content ) {
+		if ( content.querySelector( ':scope > .msc-entry > .msc-kal__medianav' ) ) {
+			return;
+		}
+
+		var media = content.querySelector( ':scope > .msc-entry .msc-entry__media' );
+		if ( ! media ) {
+			return;
+		}
+
+		var chevronPrev = '<svg viewBox="0 0 8 14" aria-hidden="true" focusable="false">'
+			+ '<path d="M7 1 1 7l6 6" fill="none" stroke="currentColor" stroke-width="1.5"'
+			+ ' stroke-linecap="round" stroke-linejoin="round"/></svg>';
+		var chevronNext = '<svg viewBox="0 0 8 14" aria-hidden="true" focusable="false">'
+			+ '<path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.5"'
+			+ ' stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+		var prev = document.createElement( 'button' );
+		prev.type = 'button';
+		prev.className = 'msc-kal__medianavbtn msc-kal__medianavbtn--prev';
+		prev.setAttribute( 'data-medianav', 'prev' );
+		prev.setAttribute( 'aria-label', 'Voriger Beitrag' );
+		prev.title = 'Voriger Beitrag';
+		prev.innerHTML = chevronPrev;
+
+		var next = document.createElement( 'button' );
+		next.type = 'button';
+		next.className = 'msc-kal__medianavbtn msc-kal__medianavbtn--next';
+		next.setAttribute( 'data-medianav', 'next' );
+		next.setAttribute( 'aria-label', 'Nächster Beitrag' );
+		next.title = 'Nächster Beitrag';
+		next.innerHTML = chevronNext;
+
+		var parent = media.parentElement;
+		var marker = media.nextSibling;
+
+		var nav = document.createElement( 'div' );
+		nav.className = 'msc-kal__medianav';
+		nav.appendChild( prev );
+		nav.appendChild( media );
+		nav.appendChild( next );
+
+		parent.insertBefore( nav, marker );
 	}
 
 	/**
@@ -415,6 +488,9 @@
 
 				day.appendChild( content );
 				day.appendChild( btns );
+
+				/* Schmale Vor-/Zurück-Pfeile seitlich am Hauptbild. */
+				buildMediaNav( content );
 			}
 		} );
 
@@ -481,6 +557,14 @@
 		 * Klick; event.detail === 0 kennzeichnet die Tastaturaktivierung,
 		 * dann nimmt der Fokus die aufgeschlagene Seite mit. */
 		root.addEventListener( 'click', function ( event ) {
+			/* Pfeile am Hauptbild: gleiches Umblättern wie die Tasten unten. */
+			var arrow = event.target.closest( '[data-medianav]' );
+			if ( arrow && root.contains( arrow ) ) {
+				event.preventDefault();
+				flipBook( root, 'prev' === arrow.getAttribute( 'data-medianav' ) ? -1 : 1 );
+				return;
+			}
+
 			var flip = event.target.closest( '[data-page]' );
 			if ( flip && root.contains( flip ) ) {
 				event.preventDefault();

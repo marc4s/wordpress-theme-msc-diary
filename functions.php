@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'MSC_DIARY_VERSION', '2.9.0' );
+define( 'MSC_DIARY_VERSION', '2.9.1' );
 define( 'MSC_DIARY_REST_NAMESPACE', 'msc-diary/v1' );
 
 require_once get_theme_file_path( 'inc/periods.php' );

@@ -162,6 +162,37 @@
 	min-width: 0;
 }
 
+/* --- Hauptbild im Blatt ------------------------------------------------ */
+/* Das Foto unbeschnitten in natürlicher Proportion zeigen und seine Höhe
+ * an den Sichtbereich koppeln: Bild und Text darunter passen ohne
+ * Scrollen aufs Blatt — auch bei hochkant aufgenommenen Fotos und
+ * unabhängig vom Browser-Zoom. Der figure schmiegt sich an das Bild. */
+.msc-kal .msc-entry__media {
+	aspect-ratio: auto;
+	width: fit-content;
+	max-width: 100%;
+	margin-inline: auto;
+}
+
+.msc-kal .msc-entry__media--empty {
+	/* Datums-Platzhalter behält seine Fläche. */
+	width: 100%;
+	aspect-ratio: 4 / 3;
+}
+
+.msc-kal .msc-entry__img {
+	width: auto;
+	max-width: 100%;
+	height: auto;
+	max-height: min(52vh, 26rem);
+	margin-inline: auto;
+}
+
+.msc-kal--book .msc-kal__pagecontent .msc-entry__img {
+	/* Im Buch bleibt zusätzlich Platz für Kopf, Text und Umblätter-Tasten. */
+	max-height: min(48vh, 22rem);
+}
+
 /* --- Fallback bei leerem Zeitraum ------------------------------------ */
 
 .msc-kal__fallback {
@@ -371,6 +402,60 @@
 	outline-offset: 2px;
 }
 
+/* Beitrag-Navigation seitlich am Hauptbild (nur Buchmodus, JS setzt das
+ * Markup): schmale, bildhohe Pfeile links und rechts des ersten Bildes
+ * der offenen Seite — ein Klick blättert zum vorigen/nächsten Beitrag
+ * (bzw. über die Periodengrenze). Die Pfeile hängen außen am Blattrahmen,
+ * nicht an der Bildbreite: Sie stehen damit bei wechselnden Bildgrößen
+ * (Hoch-/Querformat, Zoom) ruhig an derselben Stelle, das Bild zentriert
+ * dazwischen. */
+.msc-kal__medianav {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	gap: 2px;
+	align-items: stretch;
+}
+
+.msc-kal__medianavbtn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 1.75rem;
+	padding: 0;
+	border: var(--msc-border-w) solid var(--msc-line);
+	border-radius: var(--msc-btn-radius);
+	background: var(--msc-surface);
+	color: var(--msc-text);
+	line-height: 1;
+	cursor: pointer;
+	transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.msc-kal__medianavbtn svg {
+	display: block;
+	width: 0.8rem;
+	height: 1.4rem;
+}
+
+.msc-kal__medianavbtn:hover {
+	border-color: var(--msc-accent);
+	color: var(--msc-accent);
+}
+
+/* Deaktivierte Taste bleibt an ihrem Platz (kein Verrutschen). */
+.msc-kal__medianavbtn:disabled {
+	border-color: var(--msc-line);
+	color: var(--msc-text);
+	opacity: 0.35;
+	cursor: default;
+	pointer-events: none;
+}
+
+.msc-kal__medianavbtn:focus-visible {
+	outline: 2px solid var(--msc-accent);
+	outline-offset: 2px;
+}
+
 /* Sanftes Aufschlagen. */
 .msc-kal--book .msc-kal__day.is-open .msc-kal__pagecontent {
 	animation: msc-kal-pagein 0.25s ease;
@@ -428,6 +513,11 @@
 	.msc-kal--book .msc-kal__pageface {
 		flex: 0 0 9rem;
 	}
+
+	/* Pfeile bleiben am Bild, nur etwas schmaler. */
+	.msc-kal__medianavbtn {
+		width: 1.5rem;
+	}
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -435,7 +525,8 @@
 	.msc-kal__switchbtn,
 	.msc-kal__navbtn,
 	.msc-kal__pageface,
-	.msc-kal__pagebtn {
+	.msc-kal__pagebtn,
+	.msc-kal__medianavbtn {
 		transition: none;
 	}
 

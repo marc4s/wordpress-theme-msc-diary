@@ -167,6 +167,12 @@ Alle Klassen beginnen mit `msc-`, BEM mit `__` (Element) und `--` (Modifikator):
   `__pagethumb` sowie `__pageday`/`__pagecount`; `__pagecontent` umschließt
   den Tagesinhalt (Bilder verdeckter Seiten: src/srcset/sizes in
   `data-msc-src/-srcset/-sizes` verschoben, beim Aufschlagen zurück);
+  seit 2.9.1 schmale, bildhohe Vor-/Zurück-Pfeile `__medianav` /
+  `__medianavbtn(--prev/--next)` (`data-medianav` prev/next, JS-only)
+  links/rechts des ersten Bildes der offenen Seite, außen am Blattrahmen
+  verankert (positionsstabil bei wechselnden Bildgrößen, Bild zentriert
+  dazwischen) — Klick blättert wie die Umblätter-Tasten (auch über die
+  Periodengrenze), an den Periodenrändern `disabled`;
   Tages-Abschnitte tragen seit 2.9.0 `data-date="YYYY-MM-DD"`, der per
   `?kalendertag=` adressierte zusätzlich `id="msc-kal-tag"` (Anker der
   Jahres-Ansicht; JS schlägt den Tag im Buch auf, siehe kalenderblatt.js)
@@ -277,7 +283,7 @@ Alle Routen nehmen `attrs` als **JSON-String** und sanitize ihn über
 `<html class="no-js">` wird über den `language_attributes`-Filter gesetzt und von einem
 Inline-Script bei `wp_head` Priorität 0 zu `js` getauscht. Regeln:
 
-- **Kalenderblatt ohne JS**: Navigation über URL-Variable `?kalender=2026-12` (+ `#uid`-Anker); Umschalter/Vor-Zurück sind echte Links. Der **Buchmodus** (Mini-Seiten, Umblättern, `msc-kal--book`) und die **Tastaturnavigation** (←/→ blättern, T = heute — seit 2.3.0) sind JS-only — ohne JS bleibt die Tages-Liste untereinander mit echten Links. Der **Tag-Deep-Link** `?kalendertag=YYYY-MM-DD` (2.9.0, vom Jahres-Kalender) funktioniert ohne JS über den Anker `#msc-kal-tag` (PHP setzt die ID auf den Tages-Abschnitt); mit JS schlägt kalenderblatt.js den Tag im Buch auf.
+- **Kalenderblatt ohne JS**: Navigation über URL-Variable `?kalender=2026-12` (+ `#uid`-Anker); Umschalter/Vor-Zurück sind echte Links. Der **Buchmodus** (Mini-Seiten, Umblättern, `msc-kal--book`), die **Bild-Pfeile** (`msc-kal__medianav`, 2.9.1) und die **Tastaturnavigation** (←/→ blättern, T = heute — seit 2.3.0) sind JS-only — ohne JS bleibt die Tages-Liste untereinander mit echten Links. Der **Tag-Deep-Link** `?kalendertag=YYYY-MM-DD` (2.9.0, vom Jahres-Kalender) funktioniert ohne JS über den Anker `#msc-kal-tag` (PHP setzt die ID auf den Tages-Abschnitt); mit JS schlägt kalenderblatt.js den Tag im Buch auf.
 - **Startseiten-Umschalter**: echte Links mit `?ansicht=kalender|galerie|zwei|liste|jahr`, funktioniert ohne JS (seit 2.9.0 fünf Ansichten).
 - **Jahres-Kalender ohne JS** (2.9.0): Monate, besetzte Tage und Vor/Heute/Zurück sind echte Links (`?ansicht=kalender&kalender=…`, Beitrags-Permalinks, `?jahr=YYYY`); nur die Jahres-Auswahl (Popover an der Jahreszahl) ist JS-only — unter `no-js` versteckt, die Jahreszahl selbst bleibt sichtbar.
 - **Blättergalerie ohne JS**: Stapel-Effekt nur unter `html.js`; unter `no-js` einfache Liste.
