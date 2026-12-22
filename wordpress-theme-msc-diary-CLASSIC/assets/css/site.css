@@ -142,88 +142,36 @@ html {
 }
 
 /*
- * Such-Kippe: ab 782px (Desktop) steht das Pill-Suchformular direkt im
- * Header — ohne Aufklappen, Lupen-Knopf ausgeblendet. Darunter klappt der
- * Lupen-Knopf (summary) das Formular als Dropdown auf — reines
- * details/summary, ohne JavaScript; auf Suchseiten erzwingt header.php den
- * offenen Zustand (open-Attribut).
+ * Such-Kippe: Das Pill-Suchformular steht direkt im Header — auf Desktop wie
+ * auf Mobil. Der Lupen-Knopf (summary) ist überall ausgeblendet; das
+ * <details>-Element dient nur noch als Hülle. Ohne JavaScript sichtbar, da das
+ * Panel per CSS immer offen ist (auch bei geschlossenem <details>).
  */
-.msc-hsearch {
-	position: relative;
-}
 
-.msc-hsearch__btn {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	width: 2.5rem;
-	height: 2.5rem;
-	list-style: none;
-	cursor: pointer;
-	color: var(--wp--preset--color--contrast);
-	background: var(--wp--preset--color--base-2, #fffdf8);
-	border: 1px solid var(--wp--preset--color--line, #e2dbcc);
-	border-radius: 999px;
-	transition: color 0.15s ease, border-color 0.15s ease;
-}
+/* Lupen-Knopf entfällt — das Formular steht immer direkt im Header. */
+.msc-hsearch__btn { display: none; }
 
-.msc-hsearch__btn::-webkit-details-marker { display: none; }
-
-.msc-hsearch__btn:hover {
-	color: var(--wp--preset--color--accent, #a3552b);
-	border-color: var(--wp--preset--color--accent, #a3552b);
-}
-
-.msc-hsearch__btn:focus-visible {
-	outline: 2px solid var(--wp--preset--color--accent, #a3552b);
-	outline-offset: 2px;
-}
-
-.msc-hsearch__icon { display: block; }
-
-/* Aufklapp-Panel unter der Kippe, rechts am Lupen-Knopf verankert. */
 .msc-hsearch__panel {
-	position: absolute;
-	top: calc(100% + var(--wp--preset--spacing--20));
-	right: 0;
-	z-index: 30;
-	width: 300px;
-	max-width: calc(100vw - 2 * var(--wp--preset--spacing--40));
-	padding: var(--wp--preset--spacing--20);
-	background: var(--wp--preset--color--base-2, #fffdf8);
-	border: 1px solid var(--wp--preset--color--line, #e2dbcc);
-	border-radius: 12px;
-	box-shadow: var(--wp--preset--shadow--soft, none);
+	position: static;
+	width: 280px;
+	max-width: 100%;
+	padding: 0;
+	background: none;
+	border: 0;
+	box-shadow: none;
 }
 
 .msc-hsearch__panel .msc-searchform { margin: 0; }
 
-/* Desktop (ab 782px): Suchformular direkt im Header, ohne Aufklappen.
-   Lupen-Knopf entfällt, das Panel verliert die Dropdown-Optik und schiebt
-   sich neben das Menü. */
-@media (min-width: 782px) {
-	.msc-hsearch__btn { display: none; }
+/* Auch bei geschlossenem <details> die Inhalte zeigen: ältere Browser
+   verstecken die Kinder per display:none, neuere per ::details-content
+   (content-visibility) — beide Wege wieder aufheben. */
+.msc-hsearch:not([open]) .msc-hsearch__panel { display: block; }
 
-	.msc-hsearch__panel {
-		position: static;
-		width: 280px;
-		max-width: none;
-		padding: 0;
-		background: none;
-		border: 0;
-		box-shadow: none;
-	}
-
-	/* Auch bei geschlossenem <details> die Inhalte zeigen: ältere Browser
-	   verstecken die Kinder per display:none, neuere per ::details-content
-	   (content-visibility) — beide Wege wieder aufheben. */
-	.msc-hsearch:not([open]) .msc-hsearch__panel { display: block; }
-
-	.msc-hsearch::details-content {
-		content-visibility: visible;
-		block-size: auto;
-		overflow: visible;
-	}
+.msc-hsearch::details-content {
+	content-visibility: visible;
+	block-size: auto;
+	overflow: visible;
 }
 
 /*
