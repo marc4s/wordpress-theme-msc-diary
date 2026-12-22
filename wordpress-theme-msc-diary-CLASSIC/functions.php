@@ -137,3 +137,27 @@ function msc_diary_no_js_swap(): void {
 	echo "<script>document.documentElement.classList.remove('no-js');document.documentElement.classList.add('js');</script>\n";
 }
 add_action( 'wp_head', 'msc_diary_no_js_swap', 0 );
+
+/**
+ * Suchergebnisse auf die Tagebuch-Inhalte zuschneiden.
+ *
+ * Die Standard-Suche durchsucht nur veröffentlichte Inhalte und lässt
+ * private Beiträge für Besucher ohne Leserechte außen vor. Die
+ * Tagebuch-Ansichten zeigen dagegen bewusst auch private Einträge (die
+ * Site liegt hinter Basic Auth) und berücksichtigen den Post-Typ 'blog'.
+ * Damit die Suche dieselben Einträge findet wie die Ansichten, setzt
+ * dieser Filter Post-Typ und -Status über die gemeinsamen Helfer.
+ *
+ * Greift für jede Such-Abfrage (Haupt-Query und Block-Query der
+ * Such-Vorlage), nicht nur für die Haupt-Query.
+ *
+ * @param WP_Query $query Die abzufragende Query.
+ */
+function msc_diary_search_query( WP_Query $query ): void {
+	if ( is_admin() || ! $query->is_search() ) {
+		return;
+	}
+	$query->set( 'post_type', msc_diary_query_post_types() );
+	$query->set( 'post_status', msc_diary_query_post_statuses() );
+}
+add_action( 'pre_get_posts', 'msc_diary_search_query' );

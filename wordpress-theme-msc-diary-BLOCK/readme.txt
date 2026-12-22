@@ -359,6 +359,15 @@ Ansicht gemeinsam).
 * **Suche im Header**: Der header-Part enthält zusätzlich einen Core-Such-
   Block (Lupen-Symbol-Knopf, Pillen-Radius) neben der Navigation — Such-
   ergebnisse sind damit direkt aus jeder Seite erreichbar.
+* **Suche findet alle Tagebuch-Einträge**: Die Suche durchsucht jetzt
+  dieselben Inhalte wie die Tagebuch-Ansichten — auch private Beiträge
+  (die Site liegt hinter Basic Auth) und den Post-Typ „blog“. Ein
+  `pre_get_posts`-Filter stellt Post-Typ und -Status über die
+  gemeinsamen Helfer ein; die Block-Query der Such-Vorlage erbt davon.
+* **Impressum in der Fußzeile**: Existiert eine Seite mit dem Slug
+  `impressum`, wird deren Link zentriert in den footer-Part eingehängt
+  (per `render_block`-Filter, vor dem schließenden `</footer>`); ohne
+  solche Seite bleibt der footer-Part unverändert.
 
 = 2.9.1 =
 * **Kalenderblatt: Hauptbild vollständig im Blatt** – Das Foto wird

@@ -153,6 +153,28 @@ function msc_diary_search_form(): void {
 }
 
 /**
+ * Impressum-Link für die Fußzeile: automatisch die Seite mit dem Slug
+ * 'impressum' suchen und verlinken. Gibt '' zurück, wenn keine solche
+ * Seite existiert — die Fußzeile zeigt dann keine Impressum-Zeile.
+ *
+ * Reine Server-Ausgabe, funktioniert ohne JavaScript.
+ *
+ * @return string HTML-Link oder ''.
+ */
+function msc_diary_impressum_link(): string {
+	$page = get_page_by_path( 'impressum' );
+	if ( ! $page instanceof WP_Post ) {
+		return '';
+	}
+	return sprintf(
+		/* translators: 1: Impressum-URL, 2: Linktext. */
+		'<a href="%1$s">%2$s</a>',
+		esc_url( get_permalink( $page ) ),
+		esc_html__( 'Impressum', 'msc-diary' )
+	);
+}
+
+/**
  * Seiten-Menü-Fallback, wenn kein Menü unter „Hauptmenü“ zugewiesen ist:
  * flache Listung der obersten Seiten.
  *

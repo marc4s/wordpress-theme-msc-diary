@@ -56,14 +56,19 @@ styles/*.json              Farb-Variationen für den Website-Editor („Stile
                            settings.custom.msc.backdrop
 functions.php              Setup, Asset-Registrierung, Block-Registrierung,
                            Style-Map (wp_enqueue_block_style), Stil-Vorlagen,
-                           Block-Kategorie „Tagebuch", no-js-Swap
+                           Block-Kategorie „Tagebuch", no-js-Swap, Such-Filter
+                           (pre_get_posts) + Impressum-Link im Footer-Part
+                           (render_block-Filter)
 blocks/<name>/block.json   8 Block-Definitionen: apiVersion 3, category msc-diary,
                            editorScript msc-diary-editor, supports
                            {html:false, align:[wide,full], spacing margin/padding},
                            Attribute mit type+default; die sechs Ansichts-Blöcke
                            zusätzlich style: msc-diary-base
 parts/header.html          Kopfzeile: Site-Logo, Navigation, Such-Block und
-parts/footer.html          „Heutiger Rückblick" (wp:msc-diary/rueckblick) / Fußzeile
+parts/footer.html          „Heutiger Rückblick" (wp:msc-diary/rueckblick) / Fußzeile —
+                           Impressum-Link (falls Seite mit Slug 'impressum'
+                           existiert) wird per render_block-Filter in functions.php
+                           vor dem schließenden </footer> eingehängt
 templates/*.html           home (Vorgabe: wp:msc-diary/ansichten align wide),
                            index, single, archive, search, 404 — sonst keine
                            Tagebuch-Blöcke
@@ -324,11 +329,14 @@ Vorgabe ohne eigene Datei. Slugs ↔ Doku zusammen halten.
   Helfer `msc_diary_query_post_types()` / `msc_diary_query_post_statuses()`
   in `inc/render.php` (Stand 2.9.0: `['post','blog']` bzw.
   `['publish','private']` — private bewusst für alle Besucher, Site liegt
-  hinter Basic Auth).
+  hinter Basic Auth). Konsumiert u. a. vom Such-Filter
+  `msc_diary_search_query()` (functions.php, pre_get_posts).
 - **Templates/Parts**: Markup der Templates über die Core-Blöcke; keine
   Tagebuch-Blöcke außer `rueckblick` (header-Part) und `ansichten`
   (templates/home.html) — neue feste Bestandteile nur nach Abstimmung,
-  Muster in `patterns/` für freies Kombinieren.
+  Muster in `patterns/` für freies Kombinieren. Ausnahmen per Filter:
+  der Impressum-Link hängt per `render_block`-Filter an den footer-Part
+  (functions.php, `msc_diary_footer_impressum()`).
 
 ## Befehle
 

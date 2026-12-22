@@ -40,10 +40,14 @@ theme.json                 Design-Tokens (Farben base/base-2/contrast/contrast-2
                            accent-2/line, spacing 20–70, Schatten soft/lifted, Fonts display/body,
                            layout contentSize 680 / wideSize 1200) — kein FSE mehr, aber WP
                            druckt daraus weiterhin die Preset-CSS-Variablen
-functions.php              Theme-Setup, Asset-Handles, Enqueue-Kette, no-js-Swap
+functions.php              Theme-Setup, Asset-Handles, Enqueue-Kette, no-js-Swap,
+                           Such-Filter (pre_get_posts: Post-Typ/-Status der
+                           Suche über die gemeinsamen Helfer)
 header.php / footer.php    Kopfzeile (Custom-Logo, Nav + Such-Kippe; darunter dezent der
                            „Heutige Rückblick“ — täglicher Zufallsbeitrag,
-                           msc_diary_rueckblick()) / Fußzeile
+                           msc_diary_rueckblick()) / Fußzeile (Copyright,
+                           Impressum-Link falls Seite mit Slug 'impressum'
+                           existiert — msc_diary_impressum_link(), WordPress-Link)
 index.php / home.php       Fallback-Loop / Blog-Index (Umschalter Jahr /
                            Kalenderblatt / Galerie / Zweispaltig / Liste via ?ansicht=;
                            Vorgabe-Ansicht, Eintragszahl und Inhaltsbreite aus dem
@@ -86,7 +90,9 @@ inc/customizer.php         Customizer-Abschnitt „Tagebuch-Startseite“: Stand
                            kommagetrennte Suchbegriffe (sanitize_text_field;
                            Begriffs-Parsing im Render, siehe template-tags.php)
 inc/template-tags.php      Loop-Karte, Begriffe-Zeile, Beitragsnavigation, Kommentar-
-                           Callback, Suchformular, Seiten-Menü-Fallback,
+                           Callback, Suchformular, Impressum-Link für die Fußzeile
+                           (msc_diary_impressum_link() — Seite mit Slug 'impressum',
+                           sonst ''), Seiten-Menü-Fallback,
                            „Heutiger Rückblick“ (msc_diary_rueckblick($logo_einzug,
                            $filter = ['include' => Begriffe, 'exclude' => Begriffe] —
                            Match gegen Titel + Artikeltext vor dem Mischen) +
@@ -247,7 +253,9 @@ Alle Klassen beginnen mit `msc-`, BEM mit `__` (Element) und `--` (Modifikator):
   `.msc-main .pagination`; „Heutiger Rückblick“ (header.php): `msc-rueckblick`,
   `__label`, `__link`, Modifikator `--logo` (mit Custom-Logo: Einzug auf den
   Titel-Text, damit Titel/Menü/Rückblick auf einer Flucht stehen; Server-Ausgabe,
-  kein JS)
+  kein JS); Fußzeile (footer.php): `msc-footer` (zentriert), `__line` (Zeile —
+  Copyright, Impressum-Link aus msc_diary_impressum_link() nur bei Seite mit
+  Slug 'impressum', WordPress-Link)
 
 Ansichts-Wurzel trägt weiterhin `data-block="<slug>"` (kalenderblatt |
 blaettergalerie | eintraege-galerie — Name aus Vertragsgründen unverändert! |
@@ -320,8 +328,9 @@ müssen in `msc_diary_shortcode_tags()` landen, sonst greifen Frühfilter und Re
   in `inc/render.php` setzen (Stand 2.1.0: `['post','blog']` bzw.
   `['publish','private']` — private bewusst für alle Besucher, Site liegt
   hinter Basic Auth). Konsumiert von `msc_diary_entries_query()` und
-  `msc_diary_site_has_entries()` (render.php) sowie
-  `msc_diary_period_query_args()` (periods.php).
+  `msc_diary_site_has_entries()` (render.php),
+  `msc_diary_period_query_args()` (periods.php) sowie dem Such-Filter
+  `msc_diary_search_query()` (functions.php, pre_get_posts).
 - **Shortcode-Attribute** werden wie die früheren Block-Attribute benannt (camelCase, z. B. `showExcerpt="nein"`); `class` ist Alias für `className`.
 - **Templates**: Markup der PHP-Templates an `assets/css/site.css` koppeln; Klassen nur aus dem Vertrag oben, keine Inline-Styles außer über `msc_diary_design_style()`.
 

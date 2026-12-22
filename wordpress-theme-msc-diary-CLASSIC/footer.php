@@ -1,6 +1,7 @@
 <?php
 /**
- * Fußzeile: Copyright und WordPress-Link, zentriert, klein, Tinte weich.
+ * Fußzeile: Copyright, Impressum-Link (falls Seite mit Slug 'impressum'
+ * existiert) und WordPress-Link, zentriert, klein, Tinte weich.
  *
  * Markup wie früher parts/footer.html.
  *
@@ -9,6 +10,10 @@
 ?>
 <footer class="msc-footer">
 	<p class="msc-footer__line">© <?php echo esc_html( date_i18n( 'Y' ) ); ?> · MSC Diary</p>
+	<?php $msc_impressum = msc_diary_impressum_link(); ?>
+	<?php if ( '' !== $msc_impressum ) : ?>
+		<p class="msc-footer__line"><?php echo $msc_impressum; // phpcs:ignore WordPress.Security.EscapeOutput -- im Helfer escaped. ?></p>
+	<?php endif; ?>
 	<p class="msc-footer__line">
 		<?php
 		printf(

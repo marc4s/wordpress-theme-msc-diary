@@ -361,6 +361,15 @@ Attribut ohne Wert = ja; „nein“, „aus“, „no“, „off“, „false“
   auf; auf Suchseiten ist es erzwungen offen. Die visuell versteckten
   Screenreader-Labels (u. a. Skip-Link) sind jetzt korrekt ausgeblendet
   (`.screen-reader-text` in style.css).
+* **Suche findet alle Tagebuch-Einträge**: Die Suche durchsucht jetzt
+  dieselben Inhalte wie die Tagebuch-Ansichten — auch private Beiträge
+  (die Site liegt hinter Basic Auth) und den Post-Typ „blog“. Ein
+  `pre_get_posts`-Filter stellt Post-Typ und -Status über die
+  gemeinsamen Helfer ein.
+* **Impressum in der Fußzeile**: Existiert eine Seite mit dem Slug
+  `impressum`, erscheint deren Link zentriert in der Fußzeile
+  (zwischen Copyright und WordPress-Link); ohne solche Seite bleibt
+  die Fußzeile unverändert.
 
 = 2.9.1 =
 * **Kalenderblatt: Hauptbild vollständig im Blatt** – Das Foto wird

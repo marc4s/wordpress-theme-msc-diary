@@ -251,3 +251,77 @@ function msc_diary_no_js_swap(): void {
 	echo "<script>document.documentElement.classList.remove('no-js');document.documentElement.classList.add('js');</script>\n";
 }
 add_action( 'wp_head', 'msc_diary_no_js_swap', 0 );
+
+/**
+ * Suchergebnisse auf die Tagebuch-Inhalte zuschneiden.
+ *
+ * Die Standard-Suche durchsucht nur veröffentlichte Inhalte und lässt
+ * private Beiträge für Besucher ohne Leserechte außen vor. Die
+ * Tagebuch-Ansichten zeigen dagegen bewusst auch private Einträge (die
+ * Site liegt hinter Basic Auth) und berücksichtigen den Post-Typ 'blog'.
+ * Damit die Suche dieselben Einträge findet wie die Ansichten, setzt
+ * dieser Filter Post-Typ und -Status über die gemeinsamen Helfer.
+ *
+ * Greift für jede Such-Abfrage (Haupt-Query und die Block-Query der
+ * Such-Vorlage), nicht nur für die Haupt-Query.
+ *
+ * @param WP_Query $query Die abzufragende Query.
+ */
+function msc_diary_search_query( WP_Query $query ): void {
+	if ( is_admin() || ! $query->is_search() ) {
+		return;
+	}
+	$query->set( 'post_type', msc_diary_query_post_types() );
+	$query->set( 'post_status', msc_diary_query_post_statuses() );
+}
+add_action( 'pre_get_posts', 'msc_diary_search_query' );
+
+/**
+ * Impressum-Link für die Fußzeile: automatisch die Seite mit dem Slug
+ * 'impressum' suchen und verlinken. Gibt '' zurück, wenn keine solche
+ * Seite existiert — die Fußzeile zeigt dann keine Impressum-Zeile.
+ *
+ * Reine Server-Ausgabe, funktioniert ohne JavaScript.
+ *
+ * @return string HTML-Link oder ''.
+ */
+function msc_diary_impressum_link(): string {
+	$page = get_page_by_path( 'impressum' );
+	if ( ! $page instanceof WP_Post ) {
+		return '';
+	}
+	return sprintf(
+		/* translators: 1: Impressum-URL, 2: Linktext. */
+		'<a href="%1$s">%2$s</a>',
+		esc_url( get_permalink( $page ) ),
+		esc_html__( 'Impressum', 'msc-diary' )
+	);
+}
+
+/**
+ * Impressum-Link in den Footer-Part einhängen.
+ *
+ * Der Footer-Part (parts/footer.html) ist statisches Markup; der Link
+ * wird per render_block-Filter auf den Template-Part 'footer' eingefügt
+ * (zentriert, vor dem schließenden </footer>). Erscheint nur, wenn eine
+ * Seite mit dem Slug 'impressum' existiert.
+ *
+ * @param string $block_content Gerendertes HTML des Blocks.
+ * @param array  $block         Block-Daten (blockName, attrs, …).
+ * @return string Angepasstes HTML.
+ */
+function msc_diary_footer_impressum( string $block_content, array $block ): string {
+	if ( ! isset( $block['blockName'] ) || 'core/template-part' !== $block['blockName'] ) {
+		return $block_content;
+	}
+	if ( ! isset( $block['attrs']['slug'] ) || 'footer' !== $block['attrs']['slug'] ) {
+		return $block_content;
+	}
+	$link = msc_diary_impressum_link();
+	if ( '' === $link ) {
+		return $block_content;
+	}
+	$zeile = '<!-- wp:paragraph {"align":"center"} --><p class="has-text-align-center">' . $link . '</p><!-- /wp:paragraph -->';
+	return str_replace( '</footer>', $zeile . '</footer>', $block_content );
+}
+add_filter( 'render_block', 'msc_diary_footer_impressum', 10, 2 );
