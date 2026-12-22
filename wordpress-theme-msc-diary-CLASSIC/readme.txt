@@ -44,7 +44,9 @@ Ansichten existieren, nur eine ist jeweils sichtbar
 (?ansicht=kalender|galerie|zwei|liste|jahr, Vorgabe: Kalenderblatt,
 funktioniert auch ohne JavaScript);
 Archive, Suche, Einzelansicht, Seiten und Kommentare sind fertig gestaltet.
-Unter dem Menü steht zusätzlich der „Heutige Rückblick“: ein kleiner,
+Die Suche ist über eine Lupen-Schaltfläche im Header erreichbar (ohne
+JavaScript aufklappbar).
+Unter dem Menü steht zusätzlich der „Heutige Rückblick": ein kleiner,
 täglicher Verweis auf einen zufällig gewählten früheren Beitrag (an einem
 Tag für alle Besucher gleich, über die Tage wandert die Auswahl durch die
 vorhandenen Beiträge; ohne Beiträge bleibt die Zeile weg) – im Customizer
@@ -351,6 +353,12 @@ Werte für Ja/Nein-Attribute: „ja“, „an“, „yes“, „on“, „true�
 Attribut ohne Wert = ja; „nein“, „aus“, „no“, „off“, „false“, „0“ = nein.
 
 == Changelog ==
+
+= Unreleased =
+* **Suche im Header**: Lupen-Knopf klappt das Suchformular als Dropdown auf
+  (details/summary, ohne JavaScript nutzbar; auf Suchseiten erzwungen offen).
+  Die visuell versteckten Screenreader-Labels (u. a. Skip-Link) sind jetzt
+  korrekt ausgeblendet (`.screen-reader-text` in style.css).
 
 = 2.9.1 =
 * **Kalenderblatt: Hauptbild vollständig im Blatt** – Das Foto wird

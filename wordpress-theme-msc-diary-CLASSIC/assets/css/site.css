@@ -10,7 +10,8 @@
  * Klassen-Vertrag: msc-header__*, msc-nav__*, msc-rueckblick(--logo, __*), msc-footer__*, msc-main*,
  * msc-narrow, msc-sep, msc-grid, msc-card__*, msc-archivehead__*,
  * msc-single__*, msc-content, msc-terms*, msc-postnav__*, msc-searchform__*,
- * msc-comments__*, msc-comment__*, msc-404__*, msc-none, msc-search.
+ * msc-hsearch__*, msc-comments__*, msc-comment__*, msc-404__*, msc-none,
+ * msc-search.
  *
  * @package MSC_Diary
  */
@@ -82,8 +83,8 @@ html {
 }
 
 /*
- * Kopfzeile: Marke (Logo 72px + Titel/Tagline) links, Menü rechts,
- * umbruchfreundlich ohne JavaScript.
+ * Kopfzeile: Marke (Logo 72px + Titel/Tagline) links, Menü + Such-Kippe
+ * rechts, umbruchfreundlich ohne JavaScript.
  */
 .msc-header {
 	padding-block: var(--wp--preset--spacing--40);
@@ -129,6 +130,71 @@ html {
 	font-weight: 400;
 	color: var(--wp--preset--color--contrast-2, #5f594e);
 }
+
+/* Rechte Header-Werkzeuge: Menü + Such-Kippe. Auf schmalen Screens bricht
+   die Kippe unter das Menü (flex-wrap am Header-Innenbereich). */
+.msc-header__tools {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	flex-wrap: wrap;
+	gap: var(--wp--preset--spacing--20) var(--wp--preset--spacing--30);
+}
+
+/*
+ * Such-Kippe: Lupen-Knopf (summary) klappt das Pill-Suchformular auf.
+ * Reines details/summary — ohne JavaScript nutzbar; auf Suchseiten erzwingt
+ * header.php den offenen Zustand (open-Attribut).
+ */
+.msc-hsearch {
+	position: relative;
+}
+
+.msc-hsearch__btn {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 2.5rem;
+	height: 2.5rem;
+	list-style: none;
+	cursor: pointer;
+	color: var(--wp--preset--color--contrast);
+	background: var(--wp--preset--color--base-2, #fffdf8);
+	border: 1px solid var(--wp--preset--color--line, #e2dbcc);
+	border-radius: 999px;
+	transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.msc-hsearch__btn::-webkit-details-marker { display: none; }
+
+.msc-hsearch__btn:hover {
+	color: var(--wp--preset--color--accent, #a3552b);
+	border-color: var(--wp--preset--color--accent, #a3552b);
+}
+
+.msc-hsearch__btn:focus-visible {
+	outline: 2px solid var(--wp--preset--color--accent, #a3552b);
+	outline-offset: 2px;
+}
+
+.msc-hsearch__icon { display: block; }
+
+/* Aufklapp-Panel unter der Kippe, rechts am Lupen-Knopf verankert. */
+.msc-hsearch__panel {
+	position: absolute;
+	top: calc(100% + var(--wp--preset--spacing--20));
+	right: 0;
+	z-index: 30;
+	width: 300px;
+	max-width: calc(100vw - 2 * var(--wp--preset--spacing--40));
+	padding: var(--wp--preset--spacing--20);
+	background: var(--wp--preset--color--base-2, #fffdf8);
+	border: 1px solid var(--wp--preset--color--line, #e2dbcc);
+	border-radius: 12px;
+	box-shadow: var(--wp--preset--shadow--soft, none);
+}
+
+.msc-hsearch__panel .msc-searchform { margin: 0; }
 
 /*
  * „Heutiger Rückblick“ (msc_diary_rueckblick(), header.php): dezente

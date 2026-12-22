@@ -62,8 +62,8 @@ blocks/<name>/block.json   8 Block-Definitionen: apiVersion 3, category msc-diar
                            {html:false, align:[wide,full], spacing margin/padding},
                            Attribute mit type+default; die sechs Ansichts-Blöcke
                            zusätzlich style: msc-diary-base
-parts/header.html          Kopfzeile: Site-Logo, Navigation, „Heutiger
-parts/footer.html          Rückblick" (wp:msc-diary/rueckblick) / Fußzeile
+parts/header.html          Kopfzeile: Site-Logo, Navigation, Such-Block und
+parts/footer.html          „Heutiger Rückblick" (wp:msc-diary/rueckblick) / Fußzeile
 templates/*.html           home (Vorgabe: wp:msc-diary/ansichten align wide),
                            index, single, archive, search, 404 — sonst keine
                            Tagebuch-Blöcke

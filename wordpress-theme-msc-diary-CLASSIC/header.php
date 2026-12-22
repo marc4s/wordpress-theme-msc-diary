@@ -37,19 +37,34 @@
 			</span>
 		</div>
 
-		<nav class="msc-nav" aria-label="<?php esc_attr_e( 'Hauptmenü', 'msc-diary' ); ?>">
-			<?php
-			wp_nav_menu(
-				array(
-					'theme_location' => 'primary',
-					'container'      => false,
-					'menu_class'     => 'msc-nav__list',
-					'depth'          => 2,
-					'fallback_cb'    => 'msc_diary_page_menu_fallback',
-				)
-			);
-			?>
-		</nav>
+		<div class="msc-header__tools">
+			<nav class="msc-nav" aria-label="<?php esc_attr_e( 'Hauptmenü', 'msc-diary' ); ?>">
+				<?php
+				wp_nav_menu(
+					array(
+						'theme_location' => 'primary',
+						'container'      => false,
+						'menu_class'     => 'msc-nav__list',
+						'depth'          => 2,
+						'fallback_cb'    => 'msc_diary_page_menu_fallback',
+					)
+				);
+				?>
+			</nav>
+
+			<details class="msc-hsearch"<?php if ( is_search() ) : ?> open<?php endif; ?>>
+				<summary class="msc-hsearch__btn">
+					<span class="screen-reader-text"><?php esc_html_e( 'Suche', 'msc-diary' ); ?></span>
+					<svg class="msc-hsearch__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false">
+						<circle cx="11" cy="11" r="7"></circle>
+						<line x1="16.5" y1="16.5" x2="21" y2="21"></line>
+					</svg>
+				</summary>
+				<div class="msc-hsearch__panel">
+					<?php get_search_form(); ?>
+				</div>
+			</details>
+		</div>
 	</div>
 </header>
 <?php

@@ -355,6 +355,11 @@ Ansicht gemeinsam).
 
 == Changelog ==
 
+= Unreleased =
+* **Suche im Header**: Der header-Part enthält zusätzlich einen Core-Such-
+  Block (Lupen-Symbol-Knopf, Pillen-Radius) neben der Navigation — Such-
+  ergebnisse sind damit direkt aus jeder Seite erreichbar.
+
 = 2.9.1 =
 * **Kalenderblatt: Hauptbild vollständig im Blatt** – Das Foto wird
   unbeschnitten in seiner natürlichen Proportion gezeigt und seine Höhe an
@@ -391,8 +396,8 @@ Ansicht gemeinsam).
   plus Papier/Tinte), kein Layout; „Nacht“ kehrt Fläche und Schrift um,
   verdunkelt Schatten und Leuchtkasten-Vorhang. Umsetzung über theme.json
   und styles/*.json.
-* Templates und Parts: Kopfzeile mit Site-Logo, Navigation und „Heutiger
-  Rückblick“; Startseite (home) mit dem Ansichten-Block; dazu index,
+* Templates und Parts: Kopfzeile mit Site-Logo, Navigation, einem Such-Block
+  und „Heutiger Rückblick"; Startseite (home) mit dem Ansichten-Block; dazu index,
   Archiv, Suche, Einzelbeitrag und 404. Blockmuster für Kalenderblatt,
   Blättergalerie, Einträge-Galerie und die komplette Tagebuch-Startseite
   (Kategorie „Tagebuch-Ansichten“).

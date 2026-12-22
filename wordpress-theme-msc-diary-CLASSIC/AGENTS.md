@@ -41,7 +41,7 @@ theme.json                 Design-Tokens (Farben base/base-2/contrast/contrast-2
                            layout contentSize 680 / wideSize 1200) — kein FSE mehr, aber WP
                            druckt daraus weiterhin die Preset-CSS-Variablen
 functions.php              Theme-Setup, Asset-Handles, Enqueue-Kette, no-js-Swap
-header.php / footer.php    Kopfzeile (Custom-Logo, Nav; darunter dezent der
+header.php / footer.php    Kopfzeile (Custom-Logo, Nav + Such-Kippe; darunter dezent der
                            „Heutige Rückblick“ — täglicher Zufallsbeitrag,
                            msc_diary_rueckblick()) / Fußzeile
 index.php / home.php       Fallback-Loop / Blog-Index (Umschalter Jahr /
@@ -238,6 +238,9 @@ Alle Klassen beginnen mit `msc-`, BEM mit `__` (Element) und `--` (Modifikator):
   nachgeladene Einträge)
 - Startseiten-Umschalter (home.php): `msc-viewswitch`, `__btn`, `is-active`
   (echte Links via `?ansicht=kalender|galerie|zwei|liste|jahr`)
+- Such-Kippe (header.php): `msc-hsearch`, `__btn` (Lupen-summary), `__icon`,
+  `__panel` (Pill-Suchformular via get_search_form(); details/summary ohne JS,
+  auf Suchseiten erzwungen offen)
 - Templates: `msc-main` (breit, 1200), `msc-narrow` (680), `msc-grid`/`msc-card__*`,
   `msc-sep`, `msc-postnav`, `msc-comments__*`, `msc-comment__*`, Pagination unter
   `.msc-main .pagination`; „Heutiger Rückblick“ (header.php): `msc-rueckblick`,
