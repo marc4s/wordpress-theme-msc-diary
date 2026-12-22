@@ -354,7 +354,7 @@ Attribut ohne Wert = ja; „nein“, „aus“, „no“, „off“, „false“
 
 == Changelog ==
 
-= Unreleased =
+= 2.9.2 =
 * **Suche im Header**: Das Suchformular steht direkt im Header — auf dem
   Desktop wie auf schmalen Screens, ohne Aufklappen; der Lupen-Knopf ist
   ausgeblendet (das details/summary-Gerüst bleibt als no-JS-Hülle stehen).

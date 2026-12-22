@@ -355,7 +355,7 @@ Ansicht gemeinsam).
 
 == Changelog ==
 
-= Unreleased =
+= 2.9.2 =
 * **Suche im Header**: Der header-Part enthält zusätzlich einen Core-Such-
   Block (Lupen-Symbol-Knopf, Pillen-Radius) neben der Navigation — Such-
   ergebnisse sind damit direkt aus jeder Seite erreichbar.
