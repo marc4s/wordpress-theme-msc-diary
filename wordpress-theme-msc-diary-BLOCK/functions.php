@@ -268,13 +268,33 @@ add_action( 'wp_head', 'msc_diary_no_js_swap', 0 );
  * @param WP_Query $query Die abzufragende Query.
  */
 function msc_diary_search_query( WP_Query $query ): void {
-	if ( is_admin() || ! $query->is_search() ) {
+	if ( is_admin() ) {
+		return;
+	}
+	// Haupt-Query (?s=…) UND Block-Query-Blöcke der Such-Vorlage abdecken:
+	// is_search() ist bei abgeleiteten Queries nicht immer verlässlich
+	// gesetzt, deshalb zusätzlich auf das Such-Query-Var 's' prüfen.
+	if ( ! $query->is_search() && ! $query->get( 's' ) ) {
 		return;
 	}
 	$query->set( 'post_type', msc_diary_query_post_types() );
 	$query->set( 'post_status', msc_diary_query_post_statuses() );
 }
 add_action( 'pre_get_posts', 'msc_diary_search_query' );
+
+/**
+ * ID der Impressum-Seite (Slug 'impressum').
+ *
+ * Gemeinsame Grundlage für den Footer-Link und den Ausschluss der Seite
+ * aus der Kopf-Navigation. Gibt 0 zurück, wenn keine solche Seite
+ * existiert.
+ *
+ * @return int Seiten-ID oder 0.
+ */
+function msc_diary_impressum_page_id(): int {
+	$page = get_page_by_path( 'impressum' );
+	return $page instanceof WP_Post ? (int) $page->ID : 0;
+}
 
 /**
  * Impressum-Link für die Fußzeile: automatisch die Seite mit dem Slug
@@ -286,14 +306,14 @@ add_action( 'pre_get_posts', 'msc_diary_search_query' );
  * @return string HTML-Link oder ''.
  */
 function msc_diary_impressum_link(): string {
-	$page = get_page_by_path( 'impressum' );
-	if ( ! $page instanceof WP_Post ) {
+	$id = msc_diary_impressum_page_id();
+	if ( ! $id ) {
 		return '';
 	}
 	return sprintf(
 		/* translators: 1: Impressum-URL, 2: Linktext. */
 		'<a href="%1$s">%2$s</a>',
-		esc_url( get_permalink( $page ) ),
+		esc_url( get_permalink( $id ) ),
 		esc_html__( 'Impressum', 'msc-diary' )
 	);
 }
@@ -325,3 +345,53 @@ function msc_diary_footer_impressum( string $block_content, array $block ): stri
 	return str_replace( '</footer>', $zeile . '</footer>', $block_content );
 }
 add_filter( 'render_block', 'msc_diary_footer_impressum', 10, 2 );
+
+/**
+ * Impressum-Seite aus der Kopf-Navigation entfernen.
+ *
+ * Der Navigation-Block im Header-Part (parts/header.html) hat kein
+ * ref-Attribut; ohne zugewiesene Navigation fällt WordPress auf einen
+ * core/page-list-Block zurück, der alle Seiten listet — inklusive der
+ * Impressum-Seite. Dieser Filter entfernt den Impressum-Eintrag aus dem
+ * gerenderten Seiten-Liste-Markup, damit oben nur das Impressum in der
+ * Fußzeile steht.
+ *
+ * @param string $block_content Gerendertes HTML des Blocks.
+ * @param array  $block         Block-Daten (blockName, attrs, …).
+ * @return string Angepasstes HTML.
+ */
+function msc_diary_page_list_exclude_impressum( string $block_content, array $block ): string {
+	$id = msc_diary_impressum_page_id();
+	if ( ! $id ) {
+		return $block_content;
+	}
+	$url = get_permalink( $id );
+	if ( ! $url ) {
+		return $block_content;
+	}
+	$doc = new DOMDocument();
+	libxml_use_internal_errors( true );
+	$doc->loadHTML(
+		'<div id="msc-pl-wrap">' . $block_content . '</div>',
+		LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD
+	);
+	libxml_clear_errors();
+	$wrap = $doc->getElementById( 'msc-pl-wrap' );
+	if ( ! $wrap ) {
+		return $block_content;
+	}
+	$target = trailingslashit( $url );
+	foreach ( iterator_to_array( $wrap->getElementsByTagName( 'li' ) ) as $li ) {
+		foreach ( $li->getElementsByTagName( 'a' ) as $a ) {
+			if ( trailingslashit( $a->getAttribute( 'href' ) ) === $target ) {
+				$li->parentNode->removeChild( $li );
+				break;
+			}
+		}
+	}
+	$html = $doc->saveHTML( $wrap );
+	$html = preg_replace( '/^<div[^>]*id="msc-pl-wrap"[^>]*>/', '', (string) $html );
+	$html = preg_replace( '/<\/div>$/', '', (string) $html );
+	return ( null === $html ) ? $block_content : $html;
+}
+add_filter( 'render_block_core/page-list', 'msc_diary_page_list_exclude_impressum', 10, 2 );

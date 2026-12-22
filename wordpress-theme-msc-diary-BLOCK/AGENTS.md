@@ -58,13 +58,16 @@ functions.php              Setup, Asset-Registrierung, Block-Registrierung,
                            Style-Map (wp_enqueue_block_style), Stil-Vorlagen,
                            Block-Kategorie „Tagebuch", no-js-Swap, Such-Filter
                            (pre_get_posts) + Impressum-Link im Footer-Part
-                           (render_block-Filter)
+                           (render_block-Filter); die Impressum-Seite wird aus der
+                           Kopf-Navigation ausgeschlossen (render_block_core/page-list-
+                           Filter, msc_diary_page_list_exclude_impressum())
 blocks/<name>/block.json   8 Block-Definitionen: apiVersion 3, category msc-diary,
                            editorScript msc-diary-editor, supports
                            {html:false, align:[wide,full], spacing margin/padding},
                            Attribute mit type+default; die sechs Ansichts-Blöcke
                            zusätzlich style: msc-diary-base
-parts/header.html          Kopfzeile: Site-Logo, Navigation, Such-Block und
+parts/header.html          Kopfzeile: Site-Logo, Navigation (Impressum-Seite per
+                           Filter ausgeschlossen), Such-Block und
 parts/footer.html          „Heutiger Rückblick" (wp:msc-diary/rueckblick) / Fußzeile —
                            Impressum-Link (falls Seite mit Slug 'impressum'
                            existiert) wird per render_block-Filter in functions.php

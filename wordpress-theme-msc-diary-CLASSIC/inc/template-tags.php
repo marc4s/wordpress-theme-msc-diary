@@ -153,6 +153,18 @@ function msc_diary_search_form(): void {
 }
 
 /**
+ * ID der Impressum-Seite (Seite mit dem Slug 'impressum'), 0 wenn keine
+ * solche Seite existiert. Wird für den Footer-Link genutzt und um die Seite
+ * aus der Navigation (Hauptmenü bzw. Fallback-Seitenliste) herauszuhalten.
+ *
+ * @return int Seiten-ID oder 0.
+ */
+function msc_diary_impressum_page_id(): int {
+	$page = get_page_by_path( 'impressum' );
+	return $page instanceof WP_Post ? (int) $page->ID : 0;
+}
+
+/**
  * Impressum-Link für die Fußzeile: automatisch die Seite mit dem Slug
  * 'impressum' suchen und verlinken. Gibt '' zurück, wenn keine solche
  * Seite existiert — die Fußzeile zeigt dann keine Impressum-Zeile.
@@ -162,21 +174,22 @@ function msc_diary_search_form(): void {
  * @return string HTML-Link oder ''.
  */
 function msc_diary_impressum_link(): string {
-	$page = get_page_by_path( 'impressum' );
-	if ( ! $page instanceof WP_Post ) {
+	$id = msc_diary_impressum_page_id();
+	if ( ! $id ) {
 		return '';
 	}
 	return sprintf(
 		/* translators: 1: Impressum-URL, 2: Linktext. */
 		'<a href="%1$s">%2$s</a>',
-		esc_url( get_permalink( $page ) ),
+		esc_url( get_permalink( $id ) ),
 		esc_html__( 'Impressum', 'msc-diary' )
 	);
 }
 
 /**
- * Seiten-Menü-Fallback, wenn kein Menü unter „Hauptmenü“ zugewiesen ist:
- * flache Listung der obersten Seiten.
+ * Seiten-Menü-Fallback, wenn kein Menü unter „Hauptmenü" zugewiesen ist:
+ * flache Listung der obersten Seiten. Die Impressum-Seite bleibt außen vor
+ * (sie gehört in die Fußzeile, nicht in die Kopfzeilen-Navigation).
  *
  * @param array $args wp_nav_menu-Argumente.
  * @return void
@@ -189,10 +202,39 @@ function msc_diary_page_menu_fallback( array $args = array() ): void {
 			'title_li' => '',
 			'depth'    => 1,
 			'echo'     => true,
+			'exclude'  => msc_diary_impressum_page_id(),
 		)
 	);
 	echo '</ul>';
 }
+
+/**
+ * Impressum-Seite aus zugewiesenen Menüs heraushalten.
+ *
+ * Der Impressum-Link gehört in die Fußzeile (msc_diary_impressum_link()),
+ * nicht in die Navigation der Kopfzeile. Greift für jedes zugewiesene
+ * Menü (wp_nav_menu), nicht nur für das Hauptmenü; der Fallback ohne
+ * Menü wird bereits über das 'exclude'-Argument in
+ * msc_diary_page_menu_fallback() gefiltert.
+ *
+ * @param array $items Sortierte Menüpunkte (Filter wp_nav_menu_objects).
+ * @return array Gefilterte Menüpunkte.
+ */
+function msc_diary_menu_exclude_impressum( array $items ): array {
+	$id = msc_diary_impressum_page_id();
+	if ( ! $id ) {
+		return $items;
+	}
+	return array_values(
+		array_filter(
+			$items,
+			static function ( $item ) use ( $id ) {
+				return ! ( 'page' === $item->type && (int) $item->object_id === $id );
+			}
+		)
+	);
+}
+add_filter( 'wp_nav_menu_objects', 'msc_diary_menu_exclude_impressum' );
 
 /**
  * Prüft, ob einer der Begriffe im Text vorkommt (Teilstring,

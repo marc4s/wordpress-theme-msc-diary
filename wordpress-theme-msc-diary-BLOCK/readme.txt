@@ -368,6 +368,11 @@ Ansicht gemeinsam).
   `impressum`, wird deren Link zentriert in den footer-Part eingehängt
   (per `render_block`-Filter, vor dem schließenden `</footer>`); ohne
   solche Seite bleibt der footer-Part unverändert.
+* **Impressum nur in der Fußzeile**: Die Impressum-Seite wird aus der
+  Kopf-Navigation ausgeschlossen — per `render_block_core/page-list`-Filter,
+  damit sie auch dann verschwindet, wenn die Navigation ohne zugewiesene
+  Navigation auf die Seiten-Liste zurückfällt. Ohne solche Seite ändert
+  sich nichts.
 
 = 2.9.1 =
 * **Kalenderblatt: Hauptbild vollständig im Blatt** – Das Foto wird

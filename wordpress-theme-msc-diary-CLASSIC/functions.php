@@ -154,7 +154,13 @@ add_action( 'wp_head', 'msc_diary_no_js_swap', 0 );
  * @param WP_Query $query Die abzufragende Query.
  */
 function msc_diary_search_query( WP_Query $query ): void {
-	if ( is_admin() || ! $query->is_search() ) {
+	if ( is_admin() ) {
+		return;
+	}
+	// Haupt-Query (?s=…) UND Block-Query-Blöcke der Such-Vorlage abdecken:
+	// is_search() ist bei abgeleiteten Queries nicht immer verlässlich
+	// gesetzt, deshalb zusätzlich auf das Such-Query-Var 's' prüfen.
+	if ( ! $query->is_search() && ! $query->get( 's' ) ) {
 		return;
 	}
 	$query->set( 'post_type', msc_diary_query_post_types() );

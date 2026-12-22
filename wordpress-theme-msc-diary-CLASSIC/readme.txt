@@ -370,6 +370,10 @@ Attribut ohne Wert = ja; „nein“, „aus“, „no“, „off“, „false“
   `impressum`, erscheint deren Link zentriert in der Fußzeile
   (zwischen Copyright und WordPress-Link); ohne solche Seite bleibt
   die Fußzeile unverändert.
+* **Impressum nur in der Fußzeile**: Die Impressum-Seite wird aus der
+  Kopf-Navigation ausgeschlossen — sowohl aus zugewiesenen Menüs
+  (`wp_nav_menu_objects`-Filter) als auch aus dem Seiten-Listen-Fallback.
+  Ohne solche Seite ändert sich nichts.
 
 = 2.9.1 =
 * **Kalenderblatt: Hauptbild vollständig im Blatt** – Das Foto wird

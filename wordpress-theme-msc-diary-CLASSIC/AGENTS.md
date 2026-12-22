@@ -92,7 +92,10 @@ inc/customizer.php         Customizer-Abschnitt „Tagebuch-Startseite“: Stand
 inc/template-tags.php      Loop-Karte, Begriffe-Zeile, Beitragsnavigation, Kommentar-
                            Callback, Suchformular, Impressum-Link für die Fußzeile
                            (msc_diary_impressum_link() — Seite mit Slug 'impressum',
-                           sonst ''), Seiten-Menü-Fallback,
+                           sonst ''), Seiten-Menü-Fallback; die Impressum-Seite wird
+                           aus der Kopf-Navigation ausgeschlossen
+                           (msc_diary_impressum_page_id() + wp_nav_menu_objects-Filter
+                           + Fallback-Ausschluss),
                            „Heutiger Rückblick“ (msc_diary_rueckblick($logo_einzug,
                            $filter = ['include' => Begriffe, 'exclude' => Begriffe] —
                            Match gegen Titel + Artikeltext vor dem Mischen) +
