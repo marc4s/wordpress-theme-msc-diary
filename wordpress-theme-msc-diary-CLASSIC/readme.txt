@@ -44,8 +44,8 @@ Ansichten existieren, nur eine ist jeweils sichtbar
 (?ansicht=kalender|galerie|zwei|liste|jahr, Vorgabe: Kalenderblatt,
 funktioniert auch ohne JavaScript);
 Archive, Suche, Einzelansicht, Seiten und Kommentare sind fertig gestaltet.
-Die Suche steht auf dem Desktop direkt im Header; auf schmalen Screens ist
-sie über eine Lupen-Schaltfläche erreichbar (ohne JavaScript aufklappbar).
+Die Suche steht direkt im Header — auf dem Desktop wie auf schmalen
+Screens, ohne Aufklappen.
 Unter dem Menü steht zusätzlich der „Heutige Rückblick": ein kleiner,
 täglicher Verweis auf einen zufällig gewählten früheren Beitrag (an einem
 Tag für alle Besucher gleich, über die Tage wandert die Auswahl durch die
@@ -355,12 +355,11 @@ Attribut ohne Wert = ja; „nein“, „aus“, „no“, „off“, „false“
 == Changelog ==
 
 = Unreleased =
-* **Suche im Header**: Auf dem Desktop (ab 782px) steht das Suchformular
-  direkt im Header — ohne Aufklappen. Auf schmalen Screens klappt ein
-  Lupen-Knopf (details/summary, ohne JavaScript) das Formular als Dropdown
-  auf; auf Suchseiten ist es erzwungen offen. Die visuell versteckten
-  Screenreader-Labels (u. a. Skip-Link) sind jetzt korrekt ausgeblendet
-  (`.screen-reader-text` in style.css).
+* **Suche im Header**: Das Suchformular steht direkt im Header — auf dem
+  Desktop wie auf schmalen Screens, ohne Aufklappen; der Lupen-Knopf ist
+  ausgeblendet (das details/summary-Gerüst bleibt als no-JS-Hülle stehen).
+  Die visuell versteckten Screenreader-Labels (u. a. Skip-Link) sind jetzt
+  korrekt ausgeblendet (`.screen-reader-text` in style.css).
 * **Suche findet alle Tagebuch-Einträge**: Die Suche durchsucht jetzt
   dieselben Inhalte wie die Tagebuch-Ansichten — auch private Beiträge
   (die Site liegt hinter Basic Auth) und den Post-Typ „blog“. Ein
