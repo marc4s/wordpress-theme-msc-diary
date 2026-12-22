@@ -142,9 +142,11 @@ html {
 }
 
 /*
- * Such-Kippe: Lupen-Knopf (summary) klappt das Pill-Suchformular auf.
- * Reines details/summary — ohne JavaScript nutzbar; auf Suchseiten erzwingt
- * header.php den offenen Zustand (open-Attribut).
+ * Such-Kippe: ab 782px (Desktop) steht das Pill-Suchformular direkt im
+ * Header — ohne Aufklappen, Lupen-Knopf ausgeblendet. Darunter klappt der
+ * Lupen-Knopf (summary) das Formular als Dropdown auf — reines
+ * details/summary, ohne JavaScript; auf Suchseiten erzwingt header.php den
+ * offenen Zustand (open-Attribut).
  */
 .msc-hsearch {
 	position: relative;
@@ -195,6 +197,34 @@ html {
 }
 
 .msc-hsearch__panel .msc-searchform { margin: 0; }
+
+/* Desktop (ab 782px): Suchformular direkt im Header, ohne Aufklappen.
+   Lupen-Knopf entfällt, das Panel verliert die Dropdown-Optik und schiebt
+   sich neben das Menü. */
+@media (min-width: 782px) {
+	.msc-hsearch__btn { display: none; }
+
+	.msc-hsearch__panel {
+		position: static;
+		width: 280px;
+		max-width: none;
+		padding: 0;
+		background: none;
+		border: 0;
+		box-shadow: none;
+	}
+
+	/* Auch bei geschlossenem <details> die Inhalte zeigen: ältere Browser
+	   verstecken die Kinder per display:none, neuere per ::details-content
+	   (content-visibility) — beide Wege wieder aufheben. */
+	.msc-hsearch:not([open]) .msc-hsearch__panel { display: block; }
+
+	.msc-hsearch::details-content {
+		content-visibility: visible;
+		block-size: auto;
+		overflow: visible;
+	}
+}
 
 /*
  * „Heutiger Rückblick“ (msc_diary_rueckblick(), header.php): dezente

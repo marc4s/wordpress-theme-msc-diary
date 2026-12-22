@@ -240,7 +240,8 @@ Alle Klassen beginnen mit `msc-`, BEM mit `__` (Element) und `--` (Modifikator):
   (echte Links via `?ansicht=kalender|galerie|zwei|liste|jahr`)
 - Such-Kippe (header.php): `msc-hsearch`, `__btn` (Lupen-summary), `__icon`,
   `__panel` (Pill-Suchformular via get_search_form(); details/summary ohne JS,
-  auf Suchseiten erzwungen offen)
+  auf Suchseiten erzwungen offen; ab 782px Formular direkt im Header statt
+  Dropdown, Lupen-Knopf ausgeblendet)
 - Templates: `msc-main` (breit, 1200), `msc-narrow` (680), `msc-grid`/`msc-card__*`,
   `msc-sep`, `msc-postnav`, `msc-comments__*`, `msc-comment__*`, Pagination unter
   `.msc-main .pagination`; „Heutiger Rückblick“ (header.php): `msc-rueckblick`,
