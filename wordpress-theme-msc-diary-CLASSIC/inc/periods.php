@@ -275,6 +275,11 @@ function msc_diary_period_query_args( string $mode, string $period, array $extra
 		'orderby'             => array( 'date' => 'DESC' ),
 	);
 
+	/* Nicht-Mitglieder sehen bei aktivierter Zugangs-Option nichts. */
+	if ( msc_diary_entries_gated_for_visitor() ) {
+		$args['post__in'] = array( 0 );
+	}
+
 	if ( isset( $extra['number'] ) ) {
 		$args['posts_per_page'] = max( 1, (int) $extra['number'] );
 	}

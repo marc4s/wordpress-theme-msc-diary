@@ -122,6 +122,24 @@ function msc_diary_query_post_statuses(): array {
 }
 
 /**
+ * Sind Tagebuch-Einträge für den aktuellen Besucher gesperrt?
+ *
+ * Theme.json-Einstellung `settings.custom.msc.hideEntriesGuests` (Vorgabe
+ * false): wenn true und der Besucher nicht eingeloggt ist, zeigen alle
+ * Ansichten nur den Leer-Zustand statt der Eintragskarten. Die Sperre
+ * greift auf der Query-Ebene (post__in => array( 0 )) und damit auch
+ * für die REST-Antworten; die Einzelansicht bleibt unverändert
+ * (Zugangsschutz über Basic Auth / Plugin). Das Block-Theme hat keinen
+ * Customizer — die Einstellung wird in theme.json gepflegt.
+ *
+ * @return bool
+ */
+function msc_diary_entries_gated_for_visitor(): bool {
+	$hidden = wp_get_global_settings( array( 'custom', 'msc', 'hideEntriesGuests' ) );
+	return (bool) $hidden && ! is_user_logged_in();
+}
+
+/**
  * WP_Query für Eintrags-Listen mit gemeinsamen Standardwerten.
  *
  * @param array<string,mixed> $args {
@@ -146,6 +164,11 @@ function msc_diary_entries_query( array $args = array() ): WP_Query {
 		'posts_per_page'      => isset( $args['count'] ) ? max( 1, min( 50, (int) $args['count'] ) ) : 12,
 		'no_found_rows'       => empty( $args['count_all'] ),
 	);
+
+	/* Nicht-Mitglieder sehen bei aktivierter Zugangs-Option nichts. */
+	if ( msc_diary_entries_gated_for_visitor() ) {
+		$query_args['post__in'] = array( 0 );
+	}
 
 	if ( isset( $args['offset'] ) && (int) $args['offset'] > 0 ) {
 		$query_args['offset'] = (int) $args['offset'];

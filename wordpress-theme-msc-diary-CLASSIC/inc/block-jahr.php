@@ -52,6 +52,11 @@ function msc_diary_jahr_defaults(): array {
  * @return string[] 'YYYY'-Liste, ggf. leer.
  */
 function msc_diary_years_with_posts(): array {
+	/* Nicht-Mitglieder sehen bei aktivierter Zugangs-Option keine Jahre. */
+	if ( msc_diary_entries_gated_for_visitor() ) {
+		return array();
+	}
+
 	global $wpdb;
 
 	$types      = msc_diary_query_post_types();
@@ -84,6 +89,11 @@ function msc_diary_years_with_posts(): array {
  * @return bool
  */
 function msc_diary_jahr_has_posts( string $year, string $category = '' ): bool {
+	/* Nicht-Mitglieder sehen bei aktivierter Zugangs-Option keine Einträge. */
+	if ( msc_diary_entries_gated_for_visitor() ) {
+		return false;
+	}
+
 	$bounds = msc_diary_year_bounds( $year );
 	if ( ! $bounds ) {
 		return false;
@@ -293,6 +303,11 @@ function msc_diary_render_jahr( $attrs, array $context = array() ): string {
 	);
 	if ( '' !== $attrs['category'] ) {
 		$query_args['category_name'] = $attrs['category'];
+	}
+
+	/* Nicht-Mitglieder sehen bei aktivierter Zugangs-Option nichts. */
+	if ( msc_diary_entries_gated_for_visitor() ) {
+		$query_args['post__in'] = array( 0 );
 	}
 
 	$days = array();

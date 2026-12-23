@@ -355,6 +355,17 @@ Ansicht gemeinsam).
 
 == Changelog ==
 
+= Unreleased =
+* **Tagebuch-Zugang (theme.json)**: Neue Einstellung
+  `settings.custom.msc.hideEntriesGuests` (Vorgabe `false`). Auf `true`
+  gesetzt, sehen nicht eingeloggte Besucher in allen Tagebuch-Ansichten
+  nur den Leer-Zustand („Keine Einträge …“) statt der Eintragskarten;
+  eingeloggte Besucher sehen unverändert alles. Die Sperre greift auf der
+  Query-Ebene und gilt auch für die REST-Antworten und den „Heutigen
+  Rückblick“; die Einzelansicht bleibt durch den Zugangsschutz geschützt.
+  (Das Block-Theme hat keinen Customizer — die Einstellung wird in
+  theme.json gepflegt.)
+
 = 2.9.2 =
 * **Suche im Header**: Der header-Part enthält zusätzlich einen Core-Such-
   Block (Lupen-Symbol-Knopf, Pillen-Radius) neben der Navigation — Such-

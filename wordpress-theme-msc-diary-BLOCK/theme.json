@@ -85,7 +85,8 @@
 		},
 		"custom": {
 			"msc": {
-				"backdrop": "color-mix(in srgb, var(--wp--preset--color--contrast, #221f19) 82%, transparent)"
+				"backdrop": "color-mix(in srgb, var(--wp--preset--color--contrast, #221f19) 82%, transparent)",
+				"hideEntriesGuests": false
 			}
 		}
 	},

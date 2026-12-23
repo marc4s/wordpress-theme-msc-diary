@@ -92,6 +92,13 @@ externen Bibliotheken, kein Build-Schritt.
    und „Beiträge mit diesen Begriffen ausschließen“ (kommt einer davon im
    Titel oder Artikeltext vor, wird der Beitrag nie gewählt). Beide Felder
    leer lassen = alle Beiträge; kombinierbar.
+8. Optional: Einträge für Nicht-Mitglieder ausblenden: *Design → Customizer
+   → „Tagebuch-Zugang“* – „Einträge für Nicht-Mitglieder ausblenden“.
+   Eingeschaltet sehen nicht eingeloggte Besucher in allen Tagebuch-
+   Ansichten nur den Leer-Zustand („Keine Einträge …“) statt der
+   Eintragskarten; eingeloggte Besucher sehen unverändert alles. Die
+   Einzelansicht bleibt durch den Zugangsschutz (Basic Auth / Plugin)
+   geschützt.
 
 == Shortcodes ==
 
@@ -353,6 +360,15 @@ Werte für Ja/Nein-Attribute: „ja“, „an“, „yes“, „on“, „true�
 Attribut ohne Wert = ja; „nein“, „aus“, „no“, „off“, „false“, „0“ = nein.
 
 == Changelog ==
+
+= Unreleased =
+* **Tagebuch-Zugang im Customizer**: Neuer Abschnitt „Tagebuch-Zugang“ mit
+  der Checkbox „Einträge für Nicht-Mitglieder ausblenden“. Eingeschaltet
+  sehen nicht eingeloggte Besucher in allen Tagebuch-Ansichten nur den
+  Leer-Zustand („Keine Einträge …“) statt der Eintragskarten; eingeloggte
+  Besucher sehen unverändert alles. Die Sperre greift auf der Query-Ebene
+  und gilt auch für die REST-Antworten und den „Heutigen Rückblick“; die
+  Einzelansicht bleibt durch den Zugangsschutz geschützt.
 
 = 2.9.2 =
 * **Suche im Header**: Das Suchformular steht direkt im Header — auf dem

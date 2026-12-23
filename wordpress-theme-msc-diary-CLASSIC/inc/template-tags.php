@@ -329,6 +329,11 @@ function msc_diary_rueckblick_filter(): array {
  * @return string HTML oder ''.
  */
 function msc_diary_rueckblick( bool $logo_einzug = false, array $filter = array() ): string {
+	/* Nicht-Mitglieder sehen bei aktivierter Zugangs-Option keinen Rückblick. */
+	if ( msc_diary_entries_gated_for_visitor() ) {
+		return '';
+	}
+
 	$include   = array_values( array_filter( array_map( 'strval', (array) ( $filter['include'] ?? array() ) ) ) );
 	$exclude   = array_values( array_filter( array_map( 'strval', (array) ( $filter['exclude'] ?? array() ) ) ) );
 	$gefiltert = (bool) ( $include || $exclude );

@@ -18,7 +18,10 @@
  * Und der Abschnitt „Heutiger Rückblick“ – schränkt die tägliche
  * Zufallszeile der Kopfzeile nach Begriffen ein (Positiv-/Negativliste,
  * kommagetrennt; geprüft wird gegen Titel und Artikeltext, gelesen von
- * msc_diary_rueckblick_filter()).
+ * msc_diary_rueckblick_filter()). Daneben der Abschnitt „Tagebuch-Zugang“
+ * – blendet die Einträge für nicht eingeloggte Besucher aus
+ * (msc_diary_hide_entries_guests, gelesen von
+ * msc_diary_entries_gated_for_visitor()).
  *
  * Alles läuft über WordPress-Kern (get_theme_mod, keine eigenen Tabellen).
  *
@@ -223,6 +226,33 @@ function msc_diary_customize_register( WP_Customize_Manager $wp_customize ): voi
 			'type'        => 'text',
 		)
 	);
+
+	/* „Tagebuch-Zugang“ (site-weit): Einträge für Nicht-Mitglieder ausblenden. */
+	$wp_customize->add_section(
+		'msc_diary_zugang',
+		array(
+			'title'       => __( 'Tagebuch-Zugang', 'msc-diary' ),
+			'description' => __( 'Steuert, ob nicht eingeloggte Besucher die Einträge in den Tagebuch-Ansichten sehen. Die Einzelansicht bleibt durch den Zugangsschutz (Basic Auth / Plugin) geschützt.', 'msc-diary' ),
+			'priority'    => 38,
+		)
+	);
+
+	$wp_customize->add_setting(
+		'msc_diary_hide_entries_guests',
+		array(
+			'default'           => false,
+			'sanitize_callback' => 'msc_diary_sanitize_checkbox',
+		)
+	);
+	$wp_customize->add_control(
+		'msc_diary_hide_entries_guests',
+		array(
+			'label'       => __( 'Einträge für Nicht-Mitglieder ausblenden', 'msc-diary' ),
+			'description' => __( 'Eingeschaltet: Nicht eingeloggte Besucher sehen in allen Tagebuch-Ansichten nur den Leer-Zustand („Keine Einträge …“) statt der Eintragskarten. Eingeloggte Besucher sehen unverändert alles.', 'msc-diary' ),
+			'section'     => 'msc_diary_zugang',
+			'type'        => 'checkbox',
+		)
+	);
 }
 add_action( 'customize_register', 'msc_diary_customize_register' );
 
@@ -264,6 +294,16 @@ function msc_diary_sanitize_home_width( $value ): string {
  */
 function msc_diary_sanitize_color_scheme( $value ): string {
 	return is_string( $value ) && array_key_exists( $value, msc_diary_color_schemes() ) ? $value : 'standard';
+}
+
+/**
+ * Checkbox bereinigen (Wahrheitswert).
+ *
+ * @param mixed $value Eingabewert.
+ * @return bool
+ */
+function msc_diary_sanitize_checkbox( $value ): bool {
+	return (bool) $value;
 }
 
 /**

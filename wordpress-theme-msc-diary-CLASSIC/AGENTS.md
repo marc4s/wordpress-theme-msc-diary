@@ -89,6 +89,11 @@ inc/customizer.php         Customizer-Abschnitt „Tagebuch-Startseite“: Stand
                            msc_diary_rueckblick_begriffe_ausschluss (Blacklist),
                            kommagetrennte Suchbegriffe (sanitize_text_field;
                            Begriffs-Parsing im Render, siehe template-tags.php)
+                           Daneben „Tagebuch-Zugang“ (site-weit): Checkbox
+                           msc_diary_hide_entries_guests — Nicht-Mitglieder
+                           sehen dann nur den Leer-Zustand (Sperre auf
+                           Query-Ebene, siehe msc_diary_entries_gated_for_visitor()
+                           in inc/render.php)
 inc/template-tags.php      Loop-Karte, Begriffe-Zeile, Beitragsnavigation, Kommentar-
                            Callback, Suchformular, Impressum-Link für die Fußzeile
                            (msc_diary_impressum_link() — Seite mit Slug 'impressum',
@@ -334,7 +339,14 @@ müssen in `msc_diary_shortcode_tags()` landen, sonst greifen Frühfilter und Re
   hinter Basic Auth). Konsumiert von `msc_diary_entries_query()` und
   `msc_diary_site_has_entries()` (render.php),
   `msc_diary_period_query_args()` (periods.php) sowie dem Such-Filter
-  `msc_diary_search_query()` (functions.php, pre_get_posts).
+  `msc_diary_search_query()` (functions.php, pre_get_posts). Die
+  Customizer-Option „Tagebuch-Zugang“ (`msc_diary_hide_entries_guests`)
+  sperrt Einträge für Nicht-Mitglieder auf Query-Ebene:
+  `msc_diary_entries_gated_for_visitor()` (render.php) → `post__in => array( 0 )`
+  in den beiden Query-Helfern, in den Jahres-Abfragen (block-jahr.php:
+  `msc_diary_years_with_posts()`/`msc_diary_jahr_has_posts()`/Jahres-Ladung)
+  und im „Heutigen Rückblick“ (template-tags.php, frühzeitiges `''`); der
+  Such-Filter bleibt davon unberührt (Mitglieder-Suche über Plugin).
 - **Shortcode-Attribute** werden wie die früheren Block-Attribute benannt (camelCase, z. B. `showExcerpt="nein"`); `class` ist Alias für `className`.
 - **Templates**: Markup der PHP-Templates an `assets/css/site.css` koppeln; Klassen nur aus dem Vertrag oben, keine Inline-Styles außer über `msc_diary_design_style()`.
 

@@ -42,7 +42,11 @@ theme.json                 Design-Tokens: Palette (base/base-2/contrast/contrast
                            Gradients, Schatten soft/lifted, Fonts display/body,
                            layout contentSize 680 / wideSize 1200,
                            custom.msc.backdrop (Leuchtkasten-Vorhang,
-                           color-mix auf contrast). WP druckt daraus die
+                           color-mix auf contrast) und custom.msc.
+                           hideEntriesGuests (bool, Vorgabe false — blendet
+                           die Einträge für Nicht-Mitglieder aus, gelesen
+                           von msc_diary_entries_gated_for_visitor()).
+                           WP druckt daraus die
                            Preset-CSS-Variablen; kein FSE-Style-Sperrgebiet,
                            aber Farb-Variationen (styles/*.json) überschreiben
                            nur die Palette
@@ -333,7 +337,14 @@ Vorgabe ohne eigene Datei. Slugs ↔ Doku zusammen halten.
   in `inc/render.php` (Stand 2.9.0: `['post','blog']` bzw.
   `['publish','private']` — private bewusst für alle Besucher, Site liegt
   hinter Basic Auth). Konsumiert u. a. vom Such-Filter
-  `msc_diary_search_query()` (functions.php, pre_get_posts).
+  `msc_diary_search_query()` (functions.php, pre_get_posts). Die
+  theme.json-Einstellung `custom.msc.hideEntriesGuests` (true) sperrt
+  Einträge für Nicht-Mitglieder auf Query-Ebene:
+  `msc_diary_entries_gated_for_visitor()` (render.php) → `post__in => array( 0 )`
+  in den beiden Query-Helfern, in den Jahres-Abfragen (block-jahr.php:
+  `msc_diary_years_with_posts()`/`msc_diary_jahr_has_posts()`/Jahres-Ladung)
+  und im Rückblick (inc/rueckblick.php, frühzeitiges `''`); der Such-Filter
+  bleibt davon unberührt (Mitglieder-Suche über Plugin).
 - **Templates/Parts**: Markup der Templates über die Core-Blöcke; keine
   Tagebuch-Blöcke außer `rueckblick` (header-Part) und `ansichten`
   (templates/home.html) — neue feste Bestandteile nur nach Abstimmung,
