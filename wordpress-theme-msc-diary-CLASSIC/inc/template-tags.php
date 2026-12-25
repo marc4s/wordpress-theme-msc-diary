@@ -187,6 +187,38 @@ function msc_diary_impressum_link(): string {
 }
 
 /**
+ * Login-/Logout-Link für die Kopfzeile: für nicht eingeloggte Besucher
+ * ein „Anmelden“-Link (wp_login_url), für eingeloggte Besucher der
+ * Anzeigename mit einem „Abmelden“-Link (wp_logout_url). Reine
+ * Server-Ausgabe mit WordPress-Standardfunktionen, funktioniert ohne
+ * JavaScript.
+ *
+ * Markup-Vertrag (siehe AGENTS.md): .msc-header__auth als Hülle,
+ * .msc-header__user nur bei Anmeldung, .msc-header__login bzw.
+ * .msc-header__logout als Links.
+ *
+ * @return string HTML-Link bzw. -Gruppe, nie ''.
+ */
+function msc_diary_auth_link(): string {
+	if ( is_user_logged_in() ) {
+		$user = wp_get_current_user();
+		/* translators: %s: Anzeigename des eingeloggten Nutzers. */
+		$angemeldet = sprintf( __( 'Angemeldet als %s', 'msc-diary' ), $user->display_name );
+		return sprintf(
+			'<span class="msc-header__auth"><span class="msc-header__user">%1$s</span> <a class="msc-header__logout" href="%2$s">%3$s</a></span>',
+			esc_html( $angemeldet ),
+			esc_url( wp_logout_url() ),
+			esc_html__( 'Abmelden', 'msc-diary' )
+		);
+	}
+	return sprintf(
+		'<span class="msc-header__auth"><a class="msc-header__login" href="%1$s">%2$s</a></span>',
+		esc_url( wp_login_url() ),
+		esc_html__( 'Anmelden', 'msc-diary' )
+	);
+}
+
+/**
  * Seiten-Menü-Fallback, wenn kein Menü unter „Hauptmenü" zugewiesen ist:
  * flache Listung der obersten Seiten. Die Impressum-Seite bleibt außen vor
  * (sie gehört in die Fußzeile, nicht in die Kopfzeilen-Navigation).

@@ -43,7 +43,7 @@ theme.json                 Design-Tokens: Palette (base/base-2/contrast/contrast
                            layout contentSize 680 / wideSize 1200,
                            custom.msc.backdrop (Leuchtkasten-Vorhang,
                            color-mix auf contrast) und custom.msc.
-                           hideEntriesGuests (bool, Vorgabe false — blendet
+                           hideEntriesGuests (bool, Vorgabe true — blendet
                            die Einträge für Nicht-Mitglieder aus, gelesen
                            von msc_diary_entries_gated_for_visitor()).
                            WP druckt daraus die
@@ -61,9 +61,12 @@ styles/*.json              Farb-Variationen für den Website-Editor („Stile
 functions.php              Setup, Asset-Registrierung, Block-Registrierung,
                            Style-Map (wp_enqueue_block_style), Stil-Vorlagen,
                            Block-Kategorie „Tagebuch", no-js-Swap, Such-Filter
-                           (pre_get_posts) + Impressum-Link im Footer-Part
-                           (render_block-Filter); die Impressum-Seite wird aus der
-                           Kopf-Navigation ausgeschlossen (render_block_core/page-list-
+                           (pre_get_posts) + Haupt-Query-Gate
+                           (msc_diary_guest_gate_main_query) + Impressum-Link
+                           im Footer-Part und Login-/Logout-Link im
+                           Header-Part (beide render_block-Filter); die
+                           Impressum-Seite wird aus der Kopf-Navigation
+                           ausgeschlossen (render_block_core/page-list-
                            Filter, msc_diary_page_list_exclude_impressum())
 blocks/<name>/block.json   8 Block-Definitionen: apiVersion 3, category msc-diary,
                            editorScript msc-diary-editor, supports
@@ -71,7 +74,9 @@ blocks/<name>/block.json   8 Block-Definitionen: apiVersion 3, category msc-diar
                            Attribute mit type+default; die sechs Ansichts-Blöcke
                            zusätzlich style: msc-diary-base
 parts/header.html          Kopfzeile: Site-Logo, Navigation (Impressum-Seite per
-                           Filter ausgeschlossen), Such-Block und
+                           Filter ausgeschlossen), Such-Block, Rueckblick und
+                           Login-/Logout-Link (per render_block-Filter vor dem
+                           schließenden </header> eingehängt)
 parts/footer.html          „Heutiger Rückblick" (wp:msc-diary/rueckblick) / Fußzeile —
                            Impressum-Link (falls Seite mit Slug 'impressum'
                            existiert) wird per render_block-Filter in functions.php
@@ -110,7 +115,8 @@ inc/block-ansichten.php    Ansichtsumschalter: Views kalender|galerie|zwei|liste
 inc/rest.php               REST-Routen + Attribut-Schemas + Sanitizing
 assets/css/base.css        geteilte Styles (Handle msc-diary-base): Entry-Card,
                            Leer-Meldung, Zeitraum-Steuerelement (msc-pnav),
-                           „Mehr laden", Leuchtkasten; konsumiert
+                           „Mehr laden", Leuchtkasten, Header-Login-Link
+                           (msc-header__auth*); konsumiert
                            --wp--custom--msc--backdrop mit Fallback-Kette
 assets/css/variations.css  Stil-Vorlagen (papier/minimal/dunkel/kontrast) via
                            is-style-* (generisch über --msc-* — gilt automatisch
@@ -236,6 +242,8 @@ Alle Klassen beginnen mit `msc-`, BEM mit `__` (Element) und `--`
   mit `data-lightbox="1"`
 - Rückblick: `msc-rueckblick`, `__label`, `__link`, `--logo`
 - Ansichtsumschalter: `msc-viewswitch`, `__btn`, `is-active`
+- Login-/Logout-Link (Header-Part): `msc-header__auth` mit `__user`
+  (Angemeldet als …, nur eingeloggt) und `__login`/`__logout` (Links)
 
 Ansichts-Wurzel trägt `data-block="<slug>"` (kalenderblatt | blaettergalerie |
 eintraege-galerie | zweispaltig | liste | jahr) und `data-attrs="<JSON>"`
@@ -338,19 +346,24 @@ Vorgabe ohne eigene Datei. Slugs ↔ Doku zusammen halten.
   `['publish','private']` — private bewusst für alle Besucher, Site liegt
   hinter Basic Auth). Konsumiert u. a. vom Such-Filter
   `msc_diary_search_query()` (functions.php, pre_get_posts). Die
-  theme.json-Einstellung `custom.msc.hideEntriesGuests` (true) sperrt
-  Einträge für Nicht-Mitglieder auf Query-Ebene:
+  theme.json-Einstellung `custom.msc.hideEntriesGuests` (Vorgabe true)
+  sperrt Einträge für Nicht-Mitglieder auf Query-Ebene:
   `msc_diary_entries_gated_for_visitor()` (render.php) → `post__in => array( 0 )`
   in den beiden Query-Helfern, in den Jahres-Abfragen (block-jahr.php:
-  `msc_diary_years_with_posts()`/`msc_diary_jahr_has_posts()`/Jahres-Ladung)
-  und im Rückblick (inc/rueckblick.php, frühzeitiges `''`); der Such-Filter
-  bleibt davon unberührt (Mitglieder-Suche über Plugin).
+  `msc_diary_years_with_posts()`/`msc_diary_jahr_has_posts()`/Jahres-Ladung),
+  im Rückblick (inc/rueckblick.php, frühzeitiges `''`), in
+  `msc_diary_last_nonempty_period()` (periods.php, frühzeitiges `null`) und
+  in der Haupt-Query (`msc_diary_guest_gate_main_query()`, functions.php,
+  pre_get_posts — deckt Feeds und /wp/v2/posts ab); der Such-Filter bleibt
+  davon unberührt (Mitglieder-Suche über Plugin).
 - **Templates/Parts**: Markup der Templates über die Core-Blöcke; keine
   Tagebuch-Blöcke außer `rueckblick` (header-Part) und `ansichten`
   (templates/home.html) — neue feste Bestandteile nur nach Abstimmung,
   Muster in `patterns/` für freies Kombinieren. Ausnahmen per Filter:
   der Impressum-Link hängt per `render_block`-Filter an den footer-Part
-  (functions.php, `msc_diary_footer_impressum()`).
+  (functions.php, `msc_diary_footer_impressum()`), der Login-/Logout-Link
+  per `render_block`-Filter an den header-Part
+  (functions.php, `msc_diary_header_auth_link()`).
 
 ## Befehle
 

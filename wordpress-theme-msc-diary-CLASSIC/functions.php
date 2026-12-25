@@ -167,3 +167,28 @@ function msc_diary_search_query( WP_Query $query ): void {
 	$query->set( 'post_status', msc_diary_query_post_statuses() );
 }
 add_action( 'pre_get_posts', 'msc_diary_search_query' );
+
+/**
+ * Gast-Sperre für die Haupt-Query (Liste/Archiv/Suche/Feed).
+ *
+ * Die Query-Helfer der Ansichten sperren bereits; diese Filter-Stelle
+ * deckt die übrigen Haupt-Queries ab: index.php/archive.php/search.php
+ * und den Feed. Ohne is_main_query()-Prüfung, damit auch abgeleitete
+ * Queries erfasst werden — Einzelansichten bleiben ausgenommen.
+ *
+ * @param WP_Query $query Die abzufragende Query.
+ */
+function msc_diary_guest_gate_main_query( WP_Query $query ): void {
+	if ( is_admin() || ! msc_diary_entries_gated_for_visitor() ) {
+		return;
+	}
+	if ( $query->is_singular() ) {
+		return; // Einzelansicht: Zugangsschutz schützt ohnehin.
+	}
+	$types = (array) ( $query->get( 'post_type' ) ? $query->get( 'post_type' ) : msc_diary_query_post_types() );
+	if ( array_intersect( $types, msc_diary_query_post_types() ) === array() ) {
+		return; // Andere Post-Typen (Seiten, Medien) nicht antasten.
+	}
+	$query->set( 'post__in', array( 0 ) );
+}
+add_action( 'pre_get_posts', 'msc_diary_guest_gate_main_query' );

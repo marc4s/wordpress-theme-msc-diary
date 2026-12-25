@@ -362,13 +362,18 @@ Attribut ohne Wert = ja; „nein“, „aus“, „no“, „off“, „false“
 == Changelog ==
 
 = Unreleased =
-* **Tagebuch-Zugang im Customizer**: Neuer Abschnitt „Tagebuch-Zugang“ mit
-  der Checkbox „Einträge für Nicht-Mitglieder ausblenden“. Eingeschaltet
-  sehen nicht eingeloggte Besucher in allen Tagebuch-Ansichten nur den
-  Leer-Zustand („Keine Einträge …“) statt der Eintragskarten; eingeloggte
-  Besucher sehen unverändert alles. Die Sperre greift auf der Query-Ebene
-  und gilt auch für die REST-Antworten und den „Heutigen Rückblick“; die
+* **Tagebuch-Zugang im Customizer (Vorgabe AN)**: Neuer Abschnitt
+  „Tagebuch-Zugang“ mit der Checkbox „Einträge für Nicht-Mitglieder
+  ausblenden“ — standardmäßig aktiviert. Nicht eingeloggte Besucher sehen
+  in allen Tagebuch-Ansichten nur den Leer-Zustand („Keine Einträge …“)
+  statt der Eintragskarten; eingeloggte Besucher sehen unverändert alles.
+  Die Sperre greift auf der Query-Ebene — auch für die Haupt-Query (Feeds,
+  /wp/v2/posts), die REST-Antworten und den „Heutigen Rückblick“; die
   Einzelansicht bleibt durch den Zugangsschutz geschützt.
+* **Login-/Logout-Link im Header**: Rechts neben dem Menü erscheint für
+  nicht eingeloggte Besucher ein „Anmelden“-Link (wp_login_url), für
+  eingeloggte Besucher der Anzeigename mit einem „Abmelden“-Link
+  (wp_logout_url) — ohne JavaScript, mit WordPress-Standard-Funktionen.
 
 = 2.9.2 =
 * **Suche im Header**: Das Suchformular steht direkt im Header — auf dem

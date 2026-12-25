@@ -125,7 +125,7 @@ function msc_diary_query_post_statuses(): array {
  * Sind Tagebuch-Einträge für den aktuellen Besucher gesperrt?
  *
  * Theme.json-Einstellung `settings.custom.msc.hideEntriesGuests` (Vorgabe
- * false): wenn true und der Besucher nicht eingeloggt ist, zeigen alle
+ * true): wenn true und der Besucher nicht eingeloggt ist, zeigen alle
  * Ansichten nur den Leer-Zustand statt der Eintragskarten. Die Sperre
  * greift auf der Query-Ebene (post__in => array( 0 )) und damit auch
  * für die REST-Antworten; die Einzelansicht bleibt unverändert

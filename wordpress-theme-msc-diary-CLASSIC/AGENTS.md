@@ -42,8 +42,13 @@ theme.json                 Design-Tokens (Farben base/base-2/contrast/contrast-2
                            druckt daraus weiterhin die Preset-CSS-Variablen
 functions.php              Theme-Setup, Asset-Handles, Enqueue-Kette, no-js-Swap,
                            Such-Filter (pre_get_posts: Post-Typ/-Status der
-                           Suche über die gemeinsamen Helfer)
-header.php / footer.php    Kopfzeile (Custom-Logo, Nav + Such-Kippe; darunter dezent der
+                           Suche über die gemeinsamen Helfer),
+                           msc_diary_guest_gate_main_query() (pre_get_posts:
+                           leert die Haupt-Query für Nicht-Mitglieder, wenn
+                           der Tagebuch-Zugang gesperrt ist)
+header.php / footer.php    Kopfzeile (Custom-Logo, Nav + Such-Kippe +
+                           Login-/Logout-Link msc_diary_auth_link();
+                           darunter dezent der
                            „Heutige Rückblick“ — täglicher Zufallsbeitrag,
                            msc_diary_rueckblick()) / Fußzeile (Copyright,
                            Impressum-Link falls Seite mit Slug 'impressum'
@@ -90,10 +95,11 @@ inc/customizer.php         Customizer-Abschnitt „Tagebuch-Startseite“: Stand
                            kommagetrennte Suchbegriffe (sanitize_text_field;
                            Begriffs-Parsing im Render, siehe template-tags.php)
                            Daneben „Tagebuch-Zugang“ (site-weit): Checkbox
-                           msc_diary_hide_entries_guests — Nicht-Mitglieder
-                           sehen dann nur den Leer-Zustand (Sperre auf
-                           Query-Ebene, siehe msc_diary_entries_gated_for_visitor()
-                           in inc/render.php)
+                           msc_diary_hide_entries_guests (Vorgabe AN) —
+                           Nicht-Mitglieder sehen dann nur den Leer-Zustand
+                           (Sperre auf Query-Ebene, siehe
+                           msc_diary_entries_gated_for_visitor() in
+                           inc/render.php)
 inc/template-tags.php      Loop-Karte, Begriffe-Zeile, Beitragsnavigation, Kommentar-
                            Callback, Suchformular, Impressum-Link für die Fußzeile
                            (msc_diary_impressum_link() — Seite mit Slug 'impressum',
@@ -257,6 +263,8 @@ Alle Klassen beginnen mit `msc-`, BEM mit `__` (Element) und `--` (Modifikator):
   get_search_form(); das Formular steht direkt im Header — Desktop wie Mobil,
   kein Aufklappen; das details/summary-Gerüst bleibt als no-JS-Hülle stehen,
   das Panel ist per CSS immer offen)
+- Login-/Logout-Link (header.php): `msc-header__auth` mit `__user`
+  (Angemeldet als …, nur eingeloggt) und `__login`/`__logout` (Links)
 - Templates: `msc-main` (breit, 1200), `msc-narrow` (680), `msc-grid`/`msc-card__*`,
   `msc-sep`, `msc-postnav`, `msc-comments__*`, `msc-comment__*`, Pagination unter
   `.msc-main .pagination`; „Heutiger Rückblick“ (header.php): `msc-rueckblick`,
@@ -340,13 +348,16 @@ müssen in `msc_diary_shortcode_tags()` landen, sonst greifen Frühfilter und Re
   `msc_diary_site_has_entries()` (render.php),
   `msc_diary_period_query_args()` (periods.php) sowie dem Such-Filter
   `msc_diary_search_query()` (functions.php, pre_get_posts). Die
-  Customizer-Option „Tagebuch-Zugang“ (`msc_diary_hide_entries_guests`)
-  sperrt Einträge für Nicht-Mitglieder auf Query-Ebene:
+  Customizer-Option „Tagebuch-Zugang“ (`msc_diary_hide_entries_guests`,
+  Vorgabe AN) sperrt Einträge für Nicht-Mitglieder auf Query-Ebene:
   `msc_diary_entries_gated_for_visitor()` (render.php) → `post__in => array( 0 )`
   in den beiden Query-Helfern, in den Jahres-Abfragen (block-jahr.php:
-  `msc_diary_years_with_posts()`/`msc_diary_jahr_has_posts()`/Jahres-Ladung)
-  und im „Heutigen Rückblick“ (template-tags.php, frühzeitiges `''`); der
-  Such-Filter bleibt davon unberührt (Mitglieder-Suche über Plugin).
+  `msc_diary_years_with_posts()`/`msc_diary_jahr_has_posts()`/Jahres-Ladung),
+  im „Heutigen Rückblick“ (template-tags.php, frühzeitiges `''`), in
+  `msc_diary_last_nonempty_period()` (periods.php, frühzeitiges `null`) und
+  in der Haupt-Query (`msc_diary_guest_gate_main_query()`, functions.php,
+  pre_get_posts — deckt Feeds und /wp/v2/posts ab); der Such-Filter bleibt
+  davon unberührt (Mitglieder-Suche über Plugin).
 - **Shortcode-Attribute** werden wie die früheren Block-Attribute benannt (camelCase, z. B. `showExcerpt="nein"`); `class` ist Alias für `className`.
 - **Templates**: Markup der PHP-Templates an `assets/css/site.css` koppeln; Klassen nur aus dem Vertrag oben, keine Inline-Styles außer über `msc_diary_design_style()`.
 

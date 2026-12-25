@@ -175,6 +175,39 @@ html {
 }
 
 /*
+ * Login-/Logout-Link (msc_diary_auth_link()): rechts neben der Such-Kippe
+ * im Werkzeug-Bereich — klein, weiche Textfarbe, Link in Kupfer beim
+ * Hover (wie die Rückblick-Zeile). Echte Links, ohne JavaScript.
+ */
+.msc-header__auth {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--wp--preset--spacing--20);
+	font-size: var(--wp--preset--font-size--small);
+	line-height: 1.5;
+	color: var(--wp--preset--color--contrast-2, #5f594e);
+}
+
+.msc-header__auth a {
+	color: inherit;
+	text-decoration: underline;
+	text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+	text-underline-offset: 0.2em;
+	transition: color 0.15s ease, text-decoration-color 0.15s ease;
+}
+
+.msc-header__auth a:hover {
+	color: var(--wp--preset--color--accent, #a3552b);
+	text-decoration-color: currentColor;
+}
+
+.msc-header__auth a:focus-visible {
+	outline: 2px solid var(--wp--preset--color--accent, #a3552b);
+	outline-offset: 2px;
+	border-radius: 2px;
+}
+
+/*
  * „Heutiger Rückblick“ (msc_diary_rueckblick(), header.php): dezente
  * Zeile unter dem Menü — klein, Textfarbe weich, Link in Kupfer.
  */

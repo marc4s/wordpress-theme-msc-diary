@@ -356,15 +356,19 @@ Ansicht gemeinsam).
 == Changelog ==
 
 = Unreleased =
-* **Tagebuch-Zugang (theme.json)**: Neue Einstellung
-  `settings.custom.msc.hideEntriesGuests` (Vorgabe `false`). Auf `true`
-  gesetzt, sehen nicht eingeloggte Besucher in allen Tagebuch-Ansichten
-  nur den Leer-Zustand („Keine Einträge …“) statt der Eintragskarten;
-  eingeloggte Besucher sehen unverändert alles. Die Sperre greift auf der
-  Query-Ebene und gilt auch für die REST-Antworten und den „Heutigen
-  Rückblick“; die Einzelansicht bleibt durch den Zugangsschutz geschützt.
-  (Das Block-Theme hat keinen Customizer — die Einstellung wird in
-  theme.json gepflegt.)
+* **Tagebuch-Zugang (theme.json, Vorgabe AN)**: Die Einstellung
+  `settings.custom.msc.hideEntriesGuests` ist standardmäßig `true`. Nicht
+  eingeloggte Besucher sehen in allen Tagebuch-Ansichten nur den
+  Leer-Zustand („Keine Einträge …“) statt der Eintragskarten; eingeloggte
+  Besucher sehen unverändert alles. Die Sperre greift auf der Query-Ebene
+  — auch für die Haupt-Query (Feeds, /wp/v2/posts), die REST-Antworten und
+  den „Heutigen Rückblick“; die Einzelansicht bleibt durch den
+  Zugangsschutz geschützt. (Das Block-Theme hat keinen Customizer — die
+  Einstellung wird in theme.json gepflegt.)
+* **Login-/Logout-Link im Header**: Der header-Part erhält per
+  `render_block`-Filter einen Link — „Anmelden“ (wp_login_url) für nicht
+  eingeloggte Besucher, Anzeigename + „Abmelden“ (wp_logout_url) für
+  eingeloggte — ohne JavaScript, mit WordPress-Standard-Funktionen.
 
 = 2.9.2 =
 * **Suche im Header**: Der header-Part enthält zusätzlich einen Core-Such-

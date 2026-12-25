@@ -3,7 +3,9 @@
  * Eintragskarte (msc-entry), Leer-Meldung (msc-empty) und die Bausteine,
  * die sich Galerie/Zweispaltig/Liste teilen: Zeitraum-Steuerelement
  * (msc-pnav), „Mehr laden“ (msc-more) und Leuchtkasten (msc-lightbox).
- * Pauschal geladen (Enqueue-Kette in functions.php, Handle msc-diary-base).
+ * Dazu der Login-/Logout-Link im Header-Part (msc-header__auth, per
+ * render_block eingesetzt). Pauschal geladen (Enqueue-Kette in
+ * functions.php, Handle msc-diary-base).
  *
  * Design-Variablen: Jede Ansichts-Wurzel setzt unten die Standardwerte.
  * Stil-Varianten in variations.css überschreiben die Standardwerte pro
@@ -647,6 +649,45 @@ html.no-js .msc-more {
 	background: var(--wp--custom--msc--backdrop, var(--msc-backdrop, color-mix(in srgb, var(--msc-text) 82%, transparent)));
 }
 
+/*
+ * Login-/Logout-Link (msc_diary_auth_link(), per render_block in den
+ * Header-Part eingesetzt, unter dem Rueckblick): dezente Zeile — klein,
+ * weiche Textfarbe, Link in Kupfer beim Hover. Echte Links, ohne
+ * JavaScript. Wie der Rueckblick bricht die Zeile per klassenspezifischer
+ * Regel aus dem constrained Header-Layout heraus (breite Flaeche,
+ * zentriert).
+ */
+.msc-header__auth {
+	display: flex;
+	align-items: center;
+	gap: var(--wp--preset--spacing--20);
+	max-width: var(--wp--style--global--wide-size, 1200px);
+	margin-inline: auto;
+	margin-top: var(--wp--preset--spacing--20);
+	font-size: var(--wp--preset--font-size--small);
+	line-height: 1.5;
+	color: var(--wp--preset--color--contrast-2, #5f594e);
+}
+
+.msc-header__auth a {
+	color: inherit;
+	text-decoration: underline;
+	text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+	text-underline-offset: 0.2em;
+	transition: color 0.15s ease, text-decoration-color 0.15s ease;
+}
+
+.msc-header__auth a:hover {
+	color: var(--wp--preset--color--accent, #a3552b);
+	text-decoration-color: currentColor;
+}
+
+.msc-header__auth a:focus-visible {
+	outline: 2px solid var(--wp--preset--color--accent, #a3552b);
+	outline-offset: 2px;
+	border-radius: 2px;
+}
+
 @media (prefers-reduced-motion: reduce) {
 	.msc-pnav__switchbtn,
 	.msc-pnav__loadbtn,
@@ -656,7 +697,8 @@ html.no-js .msc-more {
 	.msc-more,
 	.msc-egal__grid,
 	.msc-zwei__grid,
-	.msc-list__list {
+	.msc-list__list,
+	.msc-header__auth a {
 		transition: none;
 	}
 }

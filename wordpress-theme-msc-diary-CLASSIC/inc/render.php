@@ -135,7 +135,7 @@ function msc_diary_query_post_statuses(): array {
  * @return bool
  */
 function msc_diary_entries_gated_for_visitor(): bool {
-	return (bool) get_theme_mod( 'msc_diary_hide_entries_guests', false ) && ! is_user_logged_in();
+	return (bool) get_theme_mod( 'msc_diary_hide_entries_guests', true ) && ! is_user_logged_in();
 }
 
 /**

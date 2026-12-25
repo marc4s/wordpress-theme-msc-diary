@@ -64,6 +64,8 @@
 					<?php get_search_form(); ?>
 				</div>
 			</details>
+
+			<?php echo msc_diary_auth_link(); // phpcs:ignore WordPress.Security.EscapeOutput -- im Helfer escaped. ?>
 		</div>
 	</div>
 </header>

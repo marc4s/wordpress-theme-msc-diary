@@ -240,7 +240,7 @@ function msc_diary_customize_register( WP_Customize_Manager $wp_customize ): voi
 	$wp_customize->add_setting(
 		'msc_diary_hide_entries_guests',
 		array(
-			'default'           => false,
+			'default'           => true,
 			'sanitize_callback' => 'msc_diary_sanitize_checkbox',
 		)
 	);

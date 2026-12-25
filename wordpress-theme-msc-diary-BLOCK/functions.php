@@ -283,6 +283,32 @@ function msc_diary_search_query( WP_Query $query ): void {
 add_action( 'pre_get_posts', 'msc_diary_search_query' );
 
 /**
+ * Gast-Sperre für die Haupt-Query (Liste/Archiv/Suche/Feed/REST).
+ *
+ * Die Query-Helfer der Ansichten sperren bereits; diese Filter-Stelle
+ * deckt die übrigen Queries ab: die wp:query-Blöcke der Templates
+ * (index/archive/search) und den Kern-REST-Endpunkt /wp/v2/posts.
+ * Ohne is_main_query()-Prüfung, damit auch abgeleitete Queries
+ * (inherit-Blöcke) erfasst werden — Einzelansichten bleiben ausgenommen.
+ *
+ * @param WP_Query $query Die abzufragende Query.
+ */
+function msc_diary_guest_gate_main_query( WP_Query $query ): void {
+	if ( is_admin() || ! msc_diary_entries_gated_for_visitor() ) {
+		return;
+	}
+	if ( $query->is_singular() ) {
+		return; // Einzelansicht: Zugangsschutz schützt ohnehin.
+	}
+	$types = (array) ( $query->get( 'post_type' ) ? $query->get( 'post_type' ) : msc_diary_query_post_types() );
+	if ( array_intersect( $types, msc_diary_query_post_types() ) === array() ) {
+		return; // Andere Post-Typen (Seiten, Medien) nicht antasten.
+	}
+	$query->set( 'post__in', array( 0 ) );
+}
+add_action( 'pre_get_posts', 'msc_diary_guest_gate_main_query' );
+
+/**
  * ID der Impressum-Seite (Slug 'impressum').
  *
  * Gemeinsame Grundlage für den Footer-Link und den Ausschluss der Seite
@@ -345,6 +371,63 @@ function msc_diary_footer_impressum( string $block_content, array $block ): stri
 	return str_replace( '</footer>', $zeile . '</footer>', $block_content );
 }
 add_filter( 'render_block', 'msc_diary_footer_impressum', 10, 2 );
+
+/**
+ * Login-/Logout-Link für die Kopfzeile: für nicht eingeloggte Besucher
+ * ein „Anmelden“-Link (wp_login_url), für eingeloggte Besucher der
+ * Anzeigename mit einem „Abmelden“-Link (wp_logout_url). Reine
+ * Server-Ausgabe mit WordPress-Standardfunktionen, funktioniert ohne
+ * JavaScript.
+ *
+ * Markup-Vertrag (siehe AGENTS.md): .msc-header__auth als Hülle,
+ * .msc-header__user nur bei Anmeldung, .msc-header__login bzw.
+ * .msc-header__logout als Links.
+ *
+ * @return string HTML-Link bzw. -Gruppe, nie ''.
+ */
+function msc_diary_auth_link(): string {
+	if ( is_user_logged_in() ) {
+		$user = wp_get_current_user();
+		/* translators: %s: Anzeigename des eingeloggten Nutzers. */
+		$angemeldet = sprintf( __( 'Angemeldet als %s', 'msc-diary' ), $user->display_name );
+		return sprintf(
+			'<span class="msc-header__auth"><span class="msc-header__user">%1$s</span> <a class="msc-header__logout" href="%2$s">%3$s</a></span>',
+			esc_html( $angemeldet ),
+			esc_url( wp_logout_url() ),
+			esc_html__( 'Abmelden', 'msc-diary' )
+		);
+	}
+	return sprintf(
+		'<span class="msc-header__auth"><a class="msc-header__login" href="%1$s">%2$s</a></span>',
+		esc_url( wp_login_url() ),
+		esc_html__( 'Anmelden', 'msc-diary' )
+	);
+}
+
+/**
+ * Login-/Logout-Link in die Kopfzeile einsetzen: der Header-Part rendert
+ * den Link nach dem Rückblick-Block, direkt vor </header>. Ohne den
+ * Filter stünde der Link nirgends — der Header-Part selbst wird nicht
+ * editiert.
+ *
+ * @param string $block_content Gerendertes HTML des Blocks.
+ * @param array  $block         Block-Daten (blockName, attrs, …).
+ * @return string Angepasstes HTML.
+ */
+function msc_diary_header_auth_link( string $block_content, array $block ): string {
+	if ( ! isset( $block['blockName'] ) || 'core/template-part' !== $block['blockName'] ) {
+		return $block_content;
+	}
+	if ( ! isset( $block['attrs']['slug'] ) || 'header' !== $block['attrs']['slug'] ) {
+		return $block_content;
+	}
+	$link = msc_diary_auth_link();
+	if ( '' === $link ) {
+		return $block_content;
+	}
+	return str_replace( '</header>', $link . '</header>', $block_content );
+}
+add_filter( 'render_block', 'msc_diary_header_auth_link', 10, 2 );
 
 /**
  * Impressum-Seite aus der Kopf-Navigation entfernen.

@@ -336,12 +336,19 @@ function msc_diary_mode_from_period( string $period ): string {
  * Läuft rückwärts über die Nachbarn, begrenzt auf ~48 Schritte (rund ein
  * Jahr), und prüft je Periode mit einer Mini-Abfrage, ob Beiträge liegen.
  *
+ * Gesperrter Besucher (Gast-Gate an): frühzeitiges null — die Mini-Abfragen
+ * lieferten ohnehin nichts, der Lauf entfällt.
+ *
  * @param string $mode     Modus.
  * @param string $period   Ausgangs-Periode.
  * @param string $category Optionaler Kategorie-Slug.
  * @return array{mode: string, period: string}|null '' / null wenn nichts gefunden.
  */
 function msc_diary_last_nonempty_period( string $mode, string $period, string $category = '' ): ?array {
+	if ( msc_diary_entries_gated_for_visitor() ) {
+		return null;
+	}
+
 	$current = $period;
 
 	for ( $i = 0; $i < 48; $i++ ) {
